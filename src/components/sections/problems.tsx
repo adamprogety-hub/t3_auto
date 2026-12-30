@@ -1,348 +1,358 @@
-"use client";
+'use client'
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { settle } from '../folio/Motion'
+import { InlineView, useInlineView } from '../folio/InlineView'
+import { Icon } from '../folio/Ui'
+import { Discuss } from '../folio/Editorial'
+import type { Stage } from '../folio/stages'
 
 interface ProblemItem {
-  id: string;
-  code: string;
-  index: string;
-  title: string;
-  description: string;
-  tag: string;
-  impact: string;
-  solution: string;
-  hardwareAffected: string;
-  icon: string;
+  title: string
+  task: string
+  image: string
+  description: string
+  solution: string
+  systems: string
+  stage: Stage
 }
 
-const problems: ProblemItem[] = [
+const sectors: ProblemItem[] = [
   {
-    id: "p1",
-    code: "CHALLENGE // 01",
-    index: "01",
-    title: "Срочная замена импортных РСУ и\u00A0ПАЗ без\u00A0остановки завода",
-    description: "Уход Yokogawa, Siemens, Schneider Electric, ABB, Honeywell и\u00A0Foxboro оставляет предприятие без\u00A0ЗИП и\u00A0лицензий с\u00A0риском остановки непрерывного технологического цикла.",
-    tag: "Импортозамещение",
-    impact: "Риск аварийного останова непрерывного производства и\u00A0срыв планов выпуска",
-    solution: "Бесшовный перевод на\u00A0отечественные ПТК («БАЗИС», «СУРА», TREI) с\u00A0сохранением существующего КИП",
-    hardwareAffected: "Контроллеры РСУ/ПАЗ, распределенный ввод-вывод, модули искрозащиты",
-    icon: "/icons/problems/01_schematics.webp",
+    title: 'Импортозамещение',
+    task: 'Замена РСУ и ПАЗ',
+    image: '/studio/retrofit.webp',
+    description: 'Для действующей системы всё сложнее закупать запасные модули и продлевать лицензии. Важно спланировать замену с учётом графика производства.',
+    solution: 'Проверяем совместимость полевых приборов с новыми контроллерами. Готовим план поэтапного перехода на «БАЗИС», «СУРА» или TREI.',
+    systems: 'Контроллеры РСУ и ПАЗ, модули ввода-вывода и искрозащиты',
+    stage: 'Обследование',
   },
   {
-    id: "p2",
-    code: "CHALLENGE // 02",
-    index: "02",
-    title: "Требования ФСТЭК и\u00A0безопасность объектов КИИ",
-    description: "Объекты критической информационной инфраструктуры требуют применения ПО из\u00A0реестра Минцифры и\u00A0оборудования с\u00A0сертификатами ФСТЭК по\u00A0Приказу №\u00A0239.",
-    tag: "КИИ и\u00A0Безопасность",
-    impact: "Непрохождение госэкспертизы, штрафы регуляторов и\u00A0предписания надзорных органов",
-    solution: "ПАК и\u00A0ПО из\u00A0реестров Минпромторга и\u00A0Минцифры, испытания на\u00A0отсутствие НДВ (КИИ 2 и\u00A03 категорий)",
-    hardwareAffected: "Серверы SCADA, АРМ операторов, шлюзы телемеханики, системное ПО",
-    icon: "/icons/problems/04_scada_telemetry.webp",
+    title: 'Безопасность КИИ',
+    task: 'Выбор оборудования и ПО',
+    image: '/studio/infrastructure.webp',
+    description: 'Для объекта критической информационной инфраструктуры нужно подобрать оборудование и ПО с учётом требований к защите информации.',
+    solution: 'Уточняем требования вместе со службой информационной безопасности заказчика. Проверяем реестровые записи и сертификаты для выбранных компонентов.',
+    systems: 'Серверы SCADA, рабочие места операторов, шлюзы телемеханики',
+    stage: 'Проектирование',
   },
   {
-    id: "p3",
-    code: "CHALLENGE // 03",
-    index: "03",
-    title: "Дефицит квалифицированных инженеров АСУТП у\u00A0генподрядчика",
-    description: "Генподрядчик строит объект, но\u00A0не\u00A0имеет внутреннего ресурса для\u00A0проектирования сложных разделов АТХ, разработки ПО для\u00A0ПЛК/HMI и\u00A0пусконаладки РСУ.",
-    tag: "Генподряд",
-    impact: "Размытая ответственность сторонних субподрядчиков и\u00A0срыв графиков ввода объекта",
-    solution: "Инженерная команда Т3 закрывает раздел АСУТП «под\u00A0ключ» от\u00A0сметы и\u00A0ТЗ до\u00A0сдачи Ростехнадзору",
-    hardwareAffected: "Разделы АТХ, АСУТП, ПАЗ, исполнительная документация",
-    icon: "/icons/problems/03_assembly_test.webp",
+    title: 'Генподряд',
+    task: 'Инженеры АСУ ТП для проекта',
+    image: '/studio/contract.webp',
+    description: 'У генподрядчика нет своей команды автоматизации. Схемы, программы и пусконаладку нужно увязать с общим графиком строительства.',
+    solution: 'Берём на себя раздел АСУ ТП от технического задания до сдачи. Согласуем с генподрядчиком границы работ, сроки и порядок приёмки.',
+    systems: 'Разделы АТХ, АСУ ТП и ПАЗ, программы ПЛК и операторских панелей',
+    stage: 'Проектирование',
   },
   {
-    id: "p4",
-    code: "CHALLENGE // 04",
-    index: "04",
-    title: "Непрозрачность сборки и\u00A0«черные ящики» без\u00A0техпаспортов",
-    description: "Когда шкафы автоматики собираются кустарно, заказчик не\u00A0видит реальный ход работ до\u00A0поставки на\u00A0площадку, а\u00A0схемы Э3 теряются при\u00A0первой модернизации.",
-    tag: "Цифровое производство",
-    impact: "Скрытые дефекты монтажа, недели простоя на\u00A0ПНР и\u00A0потеря документации",
-    solution: "Цифровой двойник: QR-код на\u00A0каждом шкафу, фотофиксация этапов и\u00A0пожизненный архив КД",
-    hardwareAffected: "Шкафы АСУТП, АСУЭ, аналитики газов и\u00A0жидкостей",
-    icon: "/icons/problems/05_documentation.webp",
+    title: 'Сборка шкафов',
+    task: 'Контроль сборки и документация',
+    image: '/studio/assembly.webp',
+    description: 'Заказчику важно видеть ход сборки до поставки, а после запуска быстро находить актуальные схемы каждого шкафа.',
+    solution: 'Фиксируем этапы сборки на фото и открываем заказчику доступ к статусу работ. QR-код на шкафу ведёт к электронному паспорту и схемам.',
+    systems: 'Шкафы управления, учёта электроэнергии и анализа газов и жидкостей',
+    stage: 'Производство',
   },
   {
-    id: "p5",
-    code: "CHALLENGE // 05",
-    index: "05",
-    title: "Масштабирование диспетчеризации на\u00A0миллионы сигналов",
-    description: "Классические SCADA не\u00A0справляются с\u00A0распределенными холдингами и\u00A0ситуационными центрами, требуя огромных вычислительных ресурсов и\u00A0зарубежных лицензий.",
-    tag: "Enterprise SCADA",
-    impact: "Задержки телеметрии, потеря технологических трендов и\u00A0слепые зоны операторов",
-    solution: "Внедрение платформы «КАСКАД Цифра» с\u00A0БДРВ, поддержкой микро-ПК и\u00A0протокола OPC UA",
-    hardwareAffected: "Ситуационно-аналитические центры, интеграционные платформы MES/ERP",
-    icon: "/icons/problems/02_boiler_pump.webp",
+    title: 'Диспетчеризация',
+    task: 'Единый центр управления',
+    image: '/studio/controlroom.webp',
+    description: 'Объекты передают данные в разные системы. Диспетчеру приходится переключаться между экранами, чтобы увидеть связь между событиями.',
+    solution: 'Объединяем сигналы площадок на платформе «КАСКАД Цифра», настраиваем обмен по OPC UA, общие тренды и архив событий.',
+    systems: 'SCADA, базы данных реального времени, интеграция с MES и ERP',
+    stage: 'Разработка ПО',
   },
   {
-    id: "p6",
-    code: "CHALLENGE // 06",
-    index: "06",
-    title: "Сложность сдачи объекта надзорным органам и\u00A0Ростехнадзору",
-    description: "Ошибки в\u00A0исполнительной документации, отсутствие сертификатов и\u00A0протоколов заводских испытаний затягивают получение разрешения на\u00A0ввод на\u00A0месяцы.",
-    tag: "Ввод в\u00A0эксплуатацию",
-    impact: "Задержка ввода производства в\u00A0промышленную эксплуатацию и\u00A0заморозка платежей",
-    solution: "Собственные сертифицированные лаборатории (ЭТЛ) и\u00A0полное сопровождение проверок",
-    hardwareAffected: "Протоколы ПНР, акты комплексного опробования, поверки приборов КИПиА",
-    icon: "/icons/problems/06_commissioning.webp",
+    title: 'Сдача объекта',
+    task: 'Испытания и приёмка',
+    image: '/studio/approval.webp',
+    description: 'Перед приёмкой нужно подтвердить работу системы под нагрузкой и собрать протоколы испытаний. Пропуски в документации могут задержать запуск.',
+    solution: 'Проводим комплексное опробование, оформляем протоколы пусконаладки и проверяем комплект исполнительной документации перед сдачей.',
+    systems: 'Протоколы ПНР, акты опробования, документы о поверке приборов',
+    stage: 'Пусконаладка',
   },
-];
+]
 
-export function Problems() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(false);
+const firstSector = 3
+const cycle = (index: number) => ((index % sectors.length) + sectors.length) % sectors.length
+function fanPose(i: number, at: number, spread = 1) {
+  const step = cycle(i - at + sectors.length / 2) - sectors.length / 2
+  const distance = Math.abs(step)
+  const angle = step * 28 * spread
+  const radians = (angle * Math.PI) / 180
+  const x = 1.96 * Math.sin(radians) + Math.sign(step) * 0.105 * Math.max(0, distance - 1) * spread
+  const y = 1.96 * (1 - Math.cos(radians)) + 0.035 * distance * spread
+  return {
+    x,
+    y,
+    angle,
+    zIndex: Math.round(100 - distance * 24),
+    opacity: Math.min(1, Math.max(0, (2.75 - distance) * 2.5)),
+  }
+}
 
+function position(i: number, at: number, spread = 1) {
+  const { x, y, angle, zIndex, opacity } = fanPose(i, at, spread)
+  return {
+    transform:
+      'translate3d(' +
+      (100 * x - 50).toFixed(3) +
+      '%,' +
+      ((100 * y) / 1.2).toFixed(3) +
+      '%,0) rotate(' +
+      angle.toFixed(3) +
+      'deg)',
+    zIndex,
+    opacity,
+  }
+}
+
+export function Problems({ openStage, request }: {
+  openStage: (stage: Stage, task: string) => void
+  request: (subject: string) => void
+}) {
+  const [detail, show] = useInlineView<ProblemItem>('problems')
+  const root = useRef<HTMLElement>(null)
+  const deck = useRef<HTMLDivElement>(null)
+  const cursor = useRef({ at: firstSector, spread: 1 })
+  const destination = useRef(firstSector)
+  const [front, setFront] = useState(firstSector)
+  const dragging = useRef<{
+    id: number
+    x: number
+    y: number
+    start: number
+    moved: boolean
+    lastX: number
+    when: number
+    speed: number
+  } | null>(null)
+  const skipClick = useRef(false)
+  const reduced = useRef(false)
+  function draw() {
+    const children = deck.current?.children
+    if (!children) return
+    const { at, spread } = cursor.current
+    sectors.forEach((_, i) =>
+      Object.assign((children[i] as HTMLElement).style, position(i, at, spread)),
+    )
+  }
   useEffect(() => {
-    const checkDesktop = () => setIsDesktop(window.innerWidth >= 1024);
-    checkDesktop();
-    window.addEventListener("resize", checkDesktop);
-    return () => window.removeEventListener("resize", checkDesktop);
-  }, []);
-
-  const prev = () => {
-    setActiveIndex((current) => (current > 0 ? current - 1 : problems.length - 1));
-  };
-
-  const next = () => {
-    setActiveIndex((current) => (current < problems.length - 1 ? current + 1 : 0));
-  };
-
-  // Keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") prev();
-      if (e.key === "ArrowRight") next();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeIndex]);
-
-  const count = problems.length;
-
+    gsap.registerPlugin(ScrollTrigger)
+    const state = cursor.current
+    const mm = gsap.matchMedia()
+    mm.add(
+      {
+        reduce: '(prefers-reduced-motion: reduce)',
+        normal: '(prefers-reduced-motion: no-preference)',
+      },
+      ({ conditions }) => {
+        reduced.current = !!conditions?.reduce
+        if (!reduced.current) {
+          gsap.fromTo(
+            state,
+            { spread: 0.13 },
+            {
+              spread: 1,
+              ease: 'sine.out',
+              onUpdate: draw,
+              scrollTrigger: {
+                trigger: deck.current,
+                start: 'top 99%',
+                end: 'top 59%',
+                scrub: 0.24,
+              },
+            },
+          )
+        } else {
+          state.spread = 1
+          draw()
+        }
+      },
+      root.current!.parentElement!,
+    )
+    return () => {
+      mm.revert()
+      gsap.killTweensOf(state)
+    }
+  }, [])
+  function go(to: number, focus = false) {
+    const state = cursor.current
+    destination.current = to
+    const index = cycle(to)
+    setFront(index)
+    if (detail && detail !== sectors[index]) show(null)
+    gsap.killTweensOf(state, 'at')
+    if (reduced.current) {
+      state.at = to
+      state.spread = 1
+      draw()
+    } else {
+      gsap.to(state, { at: to, duration: 0.68, ease: settle, onUpdate: draw })
+    }
+    if (focus) (deck.current?.children[index] as HTMLElement)?.focus({ preventScroll: true })
+  }
+  function choose(index: number) {
+    const delta = cycle(index - destination.current)
+    if (delta) go(destination.current + (delta > sectors.length / 2 ? delta - sectors.length : delta))
+  }
+  function reveal(index: number) {
+    choose(index)
+    show(detail === sectors[index] ? null : sectors[index])
+  }
+  function pointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (!e.isPrimary || e.button !== 0) return
+    skipClick.current = false
+    dragging.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      start: cursor.current.at,
+      lastX: e.clientX,
+      when: e.timeStamp,
+      speed: 0,
+      moved: false,
+    }
+  }
+  function pointerMove(e: PointerEvent<HTMLDivElement>) {
+    const drag = dragging.current
+    if (!drag || drag.id !== e.pointerId) return
+    const dx = e.clientX - drag.x
+    if (!drag.moved) {
+      if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+      gsap.killTweensOf(cursor.current, 'at')
+      drag.moved = skipClick.current = true
+      e.currentTarget.dataset.drag = 'true'
+    }
+    const width = (e.currentTarget.firstElementChild as HTMLElement).offsetWidth || 300
+    const dT = Math.max(e.timeStamp - drag.when, 12)
+    drag.speed = Math.max(-2, Math.min(2, (e.clientX - drag.lastX) / dT))
+    drag.when = e.timeStamp
+    drag.lastX = e.clientX
+    cursor.current.at = drag.start - dx / (width * 0.79)
+    if (!reduced.current) draw()
+  }
+  function pointerEnd(e: PointerEvent<HTMLDivElement>, cancel = false) {
+    const drag = dragging.current
+    if (!drag || drag.id !== e.pointerId) return
+    dragging.current = null
+    delete e.currentTarget.dataset.drag
+    if (!drag.moved) return
+    const dx = e.clientX - drag.x
+    const width = (e.currentTarget.firstElementChild as HTMLElement).offsetWidth || 300
+    const momentum =
+      e.timeStamp - drag.when < 90 && !reduced.current
+        ? Math.max(-0.71, Math.min(0.71, (drag.speed * 80) / (width * 0.79)))
+        : 0
+    let to = Math.round(cursor.current.at - momentum)
+    if (to === destination.current && Math.abs(dx) > 40) to -= Math.sign(dx)
+    go(cancel ? destination.current : to)
+  }
   return (
-    <section id="problems" className="pt-12 sm:pt-16 md:pt-20 lg:pt-24 pb-10 sm:pb-12 md:pb-14 bg-surface overflow-hidden">
-      <div className="mx-auto w-full max-w-[1440px] px-6 md:px-12 lg:px-20">
-        {/* Section Header */}
-        <div className="max-w-3xl mx-auto mb-12 text-center">
-          <h2 className="text-graphite text-[clamp(1.6rem,2.6vw,2.4rem)] font-bold leading-[1.15] tracking-tight">
-            Критические риски предприятия,
-            <br />
-            которые мы{"\u00A0"}предотвращаем
-          </h2>
-          <p className="mt-3.5 text-iron text-[15px] leading-relaxed max-w-2xl mx-auto">
-            Штрафы регуляторов, срыв сроков из-за ухода импортных вендоров и{"\u00A0"}скрытый брак кустарной сборки{"\u00A0"}— что мы{"\u00A0"}предотвращаем на{"\u00A0"}практике.
-          </p>
-        </div>
+    <div className="production" id="problems">
+      <section
+        className="industries"
+        ref={root}
+        aria-labelledby="industriesTitle"
+        aria-roledescription="Карусель"
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+          e.preventDefault()
+          const rail = (e.target as HTMLElement).closest('.sectorIndex')
+          if (rail) {
+            const index = Array.from(rail.children).indexOf(e.target as HTMLElement)
+            const next = index + (e.key === 'ArrowRight' ? 1 : -1)
+            const button = rail.children[cycle(next)] as HTMLButtonElement
+            choose(cycle(next))
+            button.focus()
+            return
+          }
+          go(
+            destination.current + (e.key === 'ArrowRight' ? 1 : -1),
+            deck.current?.contains(e.target as Node),
+          )
+        }}
+      >
+        <h2 id="industriesTitle">
+          Какие задачи решаем
+        </h2>
 
-        {/* Synchronous 3D Carousel Stage */}
         <div
-          className="mt-12 relative w-full flex items-center justify-center py-4 select-none min-h-[580px] md:min-h-[620px]"
-          style={{ perspective: 1200 }}
+          className="sectorDeck"
+          ref={deck}
+          onPointerDown={pointerDown}
+          onPointerMove={pointerMove}
+          onPointerUp={pointerEnd}
+          onPointerCancel={(e) => pointerEnd(e, true)}
+          onPointerLeave={(e) => {
+            if (!dragging.current?.moved) pointerEnd(e, true)
+          }}
+          onLostPointerCapture={(e) => pointerEnd(e, true)}
         >
-          {problems.map((problem, i) => {
-            // Wrap-around offset calculation: -1 (left), 0 (center), 1 (right), etc.
-            let offset = (i - activeIndex + count) % count;
-            if (offset > count / 2) offset -= count;
-
-            const isCenter = offset === 0;
-            const isLeft = offset === -1;
-            const isRight = offset === 1;
-            const isVisible = Math.abs(offset) <= 1;
-
-            // 3D Perspective layout coordinates
-            let targetX = 0;
-            let targetRotateY = 0;
-            let targetScale = 1;
-            let targetOpacity = 0;
-            let targetZIndex = 0;
-
-            if (isDesktop) {
-              if (isCenter) {
-                targetX = 0;
-                targetRotateY = 0;
-                targetScale = 1;
-                targetOpacity = 1;
-                targetZIndex = 20;
-              } else if (isLeft) {
-                targetX = -380;
-                targetRotateY = 22;
-                targetScale = 0.88;
-                targetOpacity = 0.38;
-                targetZIndex = 10;
-              } else if (isRight) {
-                targetX = 380;
-                targetRotateY = -22;
-                targetScale = 0.88;
-                targetOpacity = 0.38;
-                targetZIndex = 10;
-              } else if (offset < -1) {
-                targetX = -540;
-                targetRotateY = 35;
-                targetScale = 0.75;
-                targetOpacity = 0;
-                targetZIndex = 0;
-              } else {
-                targetX = 540;
-                targetRotateY = -35;
-                targetScale = 0.75;
-                targetOpacity = 0;
-                targetZIndex = 0;
-              }
-            } else {
-              // Mobile & Tablet
-              if (isCenter) {
-                targetX = 0;
-                targetRotateY = 0;
-                targetScale = 1;
-                targetOpacity = 1;
-                targetZIndex = 20;
-              } else if (offset < 0) {
-                targetX = -320;
-                targetRotateY = 28;
-                targetScale = 0.85;
-                targetOpacity = 0;
-                targetZIndex = 0;
-              } else {
-                targetX = 320;
-                targetRotateY = -28;
-                targetScale = 0.85;
-                targetOpacity = 0;
-                targetZIndex = 0;
-              }
-            }
-
-            return (
-              <motion.div
-                key={problem.id}
-                animate={{
-                  x: targetX,
-                  rotateY: targetRotateY,
-                  scale: targetScale,
-                  opacity: targetOpacity,
-                  zIndex: targetZIndex,
-                }}
-                transition={{
-                  duration: 0.6,
-                  ease: [0.16, 1, 0.3, 1], // Signature Metro deceleration curve
-                }}
-                drag={isCenter ? "x" : false}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.15}
-                onDragEnd={(_, info) => {
-                  if (info.offset.x < -45 || info.velocity.x < -250) next();
-                  else if (info.offset.x > 45 || info.velocity.x > 250) prev();
-                }}
-                onClick={() => {
-                  if (isLeft) prev();
-                  if (isRight) next();
-                }}
-                style={{
-                  transformStyle: "preserve-3d",
-                  transformOrigin: offset < 0 ? "right center" : offset > 0 ? "left center" : "center center",
-                }}
-                className={`absolute w-[92vw] max-w-[450px] h-[550px] md:h-[580px] px-8 pb-8 pt-4 md:px-9 md:pb-9 md:pt-5 rounded-[14px] bg-white border border-divider/40 shadow-[0_20px_50px_-12px_rgba(19,18,16,0.09),0_6px_20px_-4px_rgba(19,18,16,0.04)] flex flex-col justify-between overflow-hidden ${
-                  isCenter
-                    ? "cursor-grab active:cursor-grabbing pointer-events-auto"
-                    : isVisible
-                    ? "cursor-pointer hover:opacity-60 transition-opacity pointer-events-auto"
-                    : "pointer-events-none"
-                }`}
-              >
-                {/* Dynamic 3D Depth Shading Overlay */}
-                <motion.div
-                  animate={{ opacity: isCenter ? 0 : 0.45 }}
-                  transition={{ duration: 0.5 }}
-                  className="absolute inset-0 bg-graphite/20 backdrop-blur-[0.5px] pointer-events-none z-30"
-                />
-
-                {/* Corner Navigation Arrows in Rectangular Rounded Outline */}
-                <div className="absolute top-4 left-4 right-4 md:top-5 md:left-5 md:right-5 z-40 flex items-center justify-between pointer-events-none">
-                  {/* Prev Button (Top-Left) */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      prev();
-                    }}
-                    aria-label="Предыдущий слайд"
-                    title="Предыдущий слайд"
-                    className={`group/nav-btn w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-[8px] md:rounded-[9px] border border-divider/45 bg-white/95 hover:bg-graphite hover:text-white hover:border-graphite text-graphite/70 backdrop-blur-xs transition-all duration-200 shadow-[0_2px_8px_rgba(19,18,16,0.04)] hover:shadow-sm active:scale-95 cursor-pointer ${
-                      isCenter ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-40"
-                    }`}
-                  >
-                    <ArrowLeft strokeWidth={1.5} className="w-4 h-4 transition-transform duration-200 group-hover/nav-btn:-translate-x-0.5" />
-                  </button>
-
-                  {/* Next Button (Top-Right) */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      next();
-                    }}
-                    aria-label="Следующий слайд"
-                    title="Следующий слайд"
-                    className={`group/nav-btn w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-[8px] md:rounded-[9px] border border-divider/45 bg-white/95 hover:bg-graphite hover:text-white hover:border-graphite text-graphite/70 backdrop-blur-xs transition-all duration-200 shadow-[0_2px_8px_rgba(19,18,16,0.04)] hover:shadow-sm active:scale-95 cursor-pointer ${
-                      isCenter ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-40"
-                    }`}
-                  >
-                    <ArrowRight strokeWidth={1.5} className="w-4 h-4 transition-transform duration-200 group-hover/nav-btn:translate-x-0.5" />
-                  </button>
-                </div>
-
-                {/* Upper Half: 3D Isometric Icon */}
-                <div className="relative z-10 w-full flex-1 flex items-center justify-center min-h-0 mb-7 md:mb-8">
-                  <div className="relative w-full h-full max-h-[230px] md:max-h-[250px] flex items-center justify-center">
-                    <img
-                      src={problem.icon}
-                      alt={problem.title}
-                      className="max-h-full max-w-full object-contain pointer-events-none select-none drop-shadow-[0_16px_32px_rgba(19,18,16,0.08)]"
-                      draggable={false}
-                    />
-                  </div>
-                </div>
-
-                {/* Lower Half: Problem Content */}
-                <div className="relative z-10 flex flex-col justify-end">
-                  {/* Problem Headline */}
-                  <h3 className="text-graphite text-2xl md:text-[25px] font-extrabold tracking-tight leading-snug">
-                    {problem.title}
-                  </h3>
-
-                  {/* Problem Description */}
-                  <p className="mt-3.5 text-iron text-[14px] md:text-[14.5px] leading-relaxed">
-                    {problem.description}
-                  </p>
-
-                  <div className="mt-4 text-[12px] font-mono text-pewter">
-                    Узел риска: <span className="text-graphite font-medium">{problem.hardwareAffected}</span>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Minimal Clean Pagination Stepper (Dashes) */}
-        <div className="mt-6 flex items-center justify-center gap-2">
-          {problems.map((_, idx) => (
+          {sectors.map(({ title, task }, i) => (
             <button
-              key={idx}
-              onClick={() => setActiveIndex(idx)}
-              aria-label={`Перейти к карточке ${idx + 1}`}
-              className={`h-1.5 transition-all duration-300 rounded-full ${
-                idx === activeIndex
-                  ? "w-8 bg-graphite"
-                  : "w-2.5 bg-divider hover:bg-pewter"
-              }`}
-            />
+              key={title}
+              className="sectorCard"
+              aria-expanded={detail === sectors[i]} aria-controls="problems-details"
+              aria-current={front === i ? 'true' : undefined}
+              aria-label={'Подробнее — ' + title + ', ' + task}
+              tabIndex={front === i ? 0 : -1}
+              style={position(i, firstSector)}
+              onClick={(e) => {
+                if (skipClick.current && e.detail !== 0) return
+                reveal(i)
+              }}
+            >
+              <span className="sectorTile">
+                <span className="sectorPhoto"><img src={sectors[i].image} alt="" draggable="false" loading="lazy" /></span>
+                <span className="sectorCaption">
+                  <span>
+                    <strong>{title}</strong>
+                    <span>{task}</span>
+                  </span>
+                  <i><Icon name="plus" /></i>
+                </span>
+              </span>
+            </button>
           ))}
         </div>
-      </div>
-    </section>
-  );
+        <div className="sectorIndex" role="group" aria-label="Выбрать задачу">
+          {sectors.map((sector, i) => (
+            <button key={sector.title} aria-pressed={i === front} tabIndex={i === front ? 0 : -1}
+              onClick={() => i === front ? reveal(i) : choose(i)}>
+              {sector.title}
+            </button>
+          ))}
+        </div>
+        <span className="sectorLive" aria-live="polite">
+          {sectors[front].title}, {front + 1} из {sectors.length}
+        </span>
+      </section>
+      {detail && <InlineView id="problems-details" variant="taskSheet">
+        <h2>{detail.task}</h2>
+        <div className="serviceDetailGrid">
+          <p>{detail.description}</p>
+          <div>
+            <dl className="infoRows">
+              <div><dt>Решение Т3</dt><dd>{detail.solution}</dd></div>
+              <div><dt>В проекте</dt><dd>{detail.systems}</dd></div>
+            </dl>
+            <div className="taskActions">
+              <button className="toStage" onClick={() => {
+                show(null)
+                openStage(detail.stage, detail.title + ' — ' + detail.task)
+              }}>
+                <span><small>Перейти к этапу</small>{detail.stage}</span>
+              </button>
+              <Discuss onClick={() => { show(null); request(detail.title + ' — ' + detail.task) }} />
+            </div>
+          </div>
+        </div>
+      </InlineView>}
+    </div>
+  )
 }

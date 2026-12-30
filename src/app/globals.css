@@ -1,50 +1,53 @@
 @import "tailwindcss";
 
-/* ═══════════════════════════════════════
-   ACEngine — Terracotta Frost Design System
-   Style: RECTANGULAR BRUTALISM
-   Typography:
-   Headings: Manrope (Display)
-   Body: Inter (Sans)
-   ═══════════════════════════════════════ */
+@import "./folio.css";
+@import "./folio-motion.css";
+@import "./folio-questions.css";
+@import "./industrial.css";
+@import "./production.css";
+@import "./folio-panels.css";
+@import "./services.css";
+@import "./platforms.css";
+@import "./desktop.css";
+@import "./inquiry.css";
+@import "./resources.css";
+@import "./contacts.css";
+@import "./cooperation.css";
+@import "./workflow.css";
+@import "./configurator.css";
+@import "./inline.css";
+@import "./privacy.css";
+@import "./quick-actions.css";
+@import "./choice-menu.css";
+/* Shared palette for both the site and the standalone build. */
 
 :root {
-  /* Architectural Monochromatic Industrial Palette:
-     Carbon Black: #212529
-     Gunmetal:     #343A40
-     Iron Grey:    #495057
-     Slate Grey:   #6C757D
-     Pale Slate:   #ADB5BD
-  */
-  --carbon: #212529;           /* Carbon Black (#212529) */
-  --gunmetal: #343A40;         /* Gunmetal (#343A40) */
-  --iron: #495057;             /* Iron Grey (#495057) */
-  --slate: #6C757D;            /* Slate Grey (#6C757D) */
-  --pale-slate: #ADB5BD;       /* Pale Slate (#ADB5BD) */
-
-  --surface: #F8F9FA;          /* Clean architectural pale concrete canvas */
-  --surface-warm: #E9ECEF;     /* Subtle warm concrete step */
-  --surface-card: #FFFFFF;     /* Pure white elevated cards */
-  --divider: #ADB5BD;          /* Pale Slate structural dividers */
-  --graphite: #212529;         /* Carbon Black primary dark & headings */
-  --armor: #1A1D20;            /* Deepest carbon accent */
-  --pewter: #6C757D;           /* Slate Grey metadata & labels */
-
-  --accent: #212529;           /* Carbon Black primary action / CTA */
-  --accent-hover: #343A40;     /* Gunmetal hover */
-  --accent-light: #E9ECEF;     /* Soft slate concrete tint for active badges */
-  --bronze: #ADB5BD;           /* Pale Slate (#ADB5BD) for CAD blueprints */
-  --bronze-hover: #CED4DA;
-  --bronze-light: rgba(173, 181, 189, 0.15);
-  --white: #FFFFFF;
-
+  --carbon: #111113;
+  --gunmetal: #29292e;
+  --iron: #4a4b50;
+  --slate: #63646a;
+  --pale-slate: #d3d4d7;
+  --surface: #f5f5f7;
+  --surface-warm: #ebebee;
+  --surface-card: #fff;
+  --divider: #d5d5da;
+  --graphite: #151516;
+  --armor: #090a0b;
+  --pewter: #616166;
+  --accent: #19191b;
+  --accent-hover: #3a3b40;
+  --accent-light: #e4e5e8;
+  --bronze: #858589;
+  --bronze-hover: #46474a;
+  --bronze-light: #e2e2e5;
+  --white: #fff;
   --background: var(--surface);
   --foreground: var(--graphite);
   --muted: var(--pewter);
   --border: var(--divider);
 
-  --theme-card-ambient-tr: var(--graphite);
-  --theme-card-ambient-tl: var(--graphite);
+  --theme-card-ambient-tr: linear-gradient(125deg,#101011 27%,#242528 76%,#37393e);
+  --theme-card-ambient-tl: linear-gradient(130deg,#393b40,#171719 53%,#09090a);
 }
 
 /* ═══════════════════════════════════════
@@ -146,12 +149,12 @@
 
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Manrope', system-ui, -apple-system, sans-serif;
-  --font-heading: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-display: inherit;
+  --font-heading: inherit;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-html {
+html[data-page-ready] {
   scroll-behavior: smooth;
 }
 
@@ -167,7 +170,7 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
-  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, Inter, 'Helvetica Neue', Arial, sans-serif;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
@@ -192,18 +195,9 @@ p, li, blockquote, .text-pretty {
   background: var(--graphite);
 }
 
-/* Technical brutalist: sharp 0px geometry by default (overridable by utilities) */
 @layer base {
-  *, *::before, *::after {
-    border-radius: 0;
-  }
-}
-
-/* Noticeable modern 8px radius on buttons and action links */
-button,
-a[class*="inline-flex"],
-a[class*="rounded"] {
-  border-radius: 8px !important;
+  button, a { cursor: pointer; }
+  :focus-visible { outline: 3px solid #509eff; outline-offset: 4px; }
 }
 
 /* Monolithic segmented control button reset */
@@ -216,7 +210,7 @@ a[class*="rounded"] {
 input,
 select,
 textarea {
-  border-radius: 4px !important;
+  border-radius: 12px;
 }
 
 /* Bulletproof Infinite Marquee Animation (Pure GPU Compositor, zero JS drift) */
@@ -331,5 +325,3 @@ body {
 .theme-card-ambient-tl {
   background: var(--theme-card-ambient-tl);
 }
-
-

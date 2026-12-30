@@ -1,0 +1,43 @@
+/* Section titles occupy the whole grid before any interactive content. */
+.folio main > :is(.gallery,.partnership,.resources,.contactSpread,.questions) > h2,
+.caseBrowser > h2 {grid-column:1/-1}
+.folio main > .spread {row-gap:var(--title-gap)}
+
+/* Append related information in the section's own grid. */
+.inlineView {
+  --sheetPad:clamp(20px,2.4vw,42px);
+  grid-column:1/-1;
+  border-top:1px solid #22273422;
+  padding-top:var(--sheetPad);
+  overflow-wrap:anywhere;
+  scroll-margin-block:16px;
+  outline:none;
+}
+.production .inlineView {margin:0 var(--inner) var(--section-pad)}
+.contactSpread .inlineView {margin-top:12px}
+.folio main .inlineView h2 {font-size:clamp(24px,2.2vw,40px);letter-spacing:-.043em;line-height:1.13;text-wrap:pretty}
+.inlineView > h2 {margin-bottom:var(--sheetPad)}
+.inlineView .infoRows {margin:1em 0}
+.inlineView .projectStory p {margin-top:.7em}
+.inlineView .projectText {padding:0;gap:12px}
+.inlineView .copyCompany,.inlineView .documentList,.taskSheet .infoRows {margin:0}
+.taskSheet .serviceDetailGrid {display:grid;grid-template-columns: minmax(0,4fr) minmax(0,6fr);gap:var(--sheetPad)}
+.taskSheet .serviceDetailGrid p {margin:0;font-size:clamp(16px,1.3vw,22px)}
+.taskSheet .infoRows>div:first-child {border:none;padding-top:0}
+@media(min-width:901px) {
+  .inlineView .documentList,.requisites .infoRows {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw;align-items:start}
+  .inlineView .infoRows>div {grid-template-columns:26% minmax(0,1fr)}
+  .requisites .infoRows>div {grid-template-columns:32% minmax(0,1fr)}
+}
+@media(max-width:900px) {
+  .taskSheet .serviceDetailGrid {grid-template-columns:1fr}
+  .requisites .infoRows>div {grid-template-columns:1fr;gap:4px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .inlineView,.documentList details[open] > :is(p,a),.stepText details[open] ul,
+  .serviceDetails:not([inert]) .serviceSpec,
+  .projectOptions[open] .fieldPair {
+    animation:detailFade var(--disclose);
+  }
+  @keyframes detailFade {from {opacity:0;translate:0 6px}}
+}

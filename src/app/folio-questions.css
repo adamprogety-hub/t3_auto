@@ -1,0 +1,129 @@
+.faqPanel {
+  --frame: clamp(10px,1vw,18px);
+  --row-size: clamp(68px,5.2vw,96px);
+  display: grid;
+  grid-template-columns: minmax(0,1.56fr) minmax(0,1fr);
+  margin-block-start: var(--title-gap);
+  padding: var(--frame);
+  border-radius: var(--section-radius);
+  background: white;
+  box-shadow: var(--card-shadow);
+}
+.questionGrid {
+  padding-inline: clamp(22px,2.7vw,50px);
+  min-width: 0;
+  overflow-anchor: none;
+}
+.questionRow {position: relative}
+.questionRow + .questionRow::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+}
+.questionTile {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .9em;
+  padding-block: .72em;
+  min-height: var(--row-size);
+  font-size: clamp(18px,1.45vw,27px);
+  font-weight: 525;
+  letter-spacing: -.03em;
+  line-height: 1.24;
+  text-align: start;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 10px 76px;
+}
+.folio .questionTile:focus-visible {outline: none}
+.questionTile:focus-visible svg {
+  outline: 2px solid #525962;
+  outline-offset: 3px;
+}
+.questionTile svg {
+  background: #f0f2f5;
+  border-radius: 50%;
+  padding: .46em;
+  width: 1.94em;
+  height: 1.94em;
+  flex: none;
+}
+@media (hover:hover) {
+  .questionTile:hover svg {background: #e3e6eb; scale: 1.06}
+}
+.questionTile[aria-expanded=true] svg {background: var(--coal); color: white}
+.faqAnswer {display: grid; grid-template-rows: 0fr; opacity: 0}
+.faqAnswer > div {overflow: hidden; min-height: 0}
+.faqAnswer p {
+  padding-block-end: 1.45em;
+  padding-inline-end: 3.3em;
+  max-width: 66ch;
+  font-size: var(--body-size);
+  line-height: 1.5;
+  color: #50535a;
+  letter-spacing: -.016em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.faqAnswer[aria-hidden=false] {grid-template-rows: 1fr; opacity: 1}
+
+.questionBanner {
+  position: sticky;
+  --photo-height: calc(var(--row-size) * var(--question-count));
+  inset-block-start: min(var(--nav-clearance), 100svh - var(--photo-height) - var(--frame));
+  align-self: start;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: calc(var(--section-radius) - var(--frame) + 2px);
+  background: #e9e7e5;
+  height: var(--photo-height);
+  width: 100%;
+}
+.questionPortrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 45% 70%;
+  z-index: -1;
+  pointer-events: none;
+}
+.questionBanner .askLink {
+  position: absolute;
+  bottom: clamp(20px,2.4vw,48px);
+  left: 50%;
+  translate: -50%;
+  color: var(--coal);
+  background: #ffffffdf;
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--glass-edge), 0 4px 24px #12151c17;
+}
+.questionBanner .askLink:hover {background: white}
+@media (prefers-reduced-motion: no-preference) {
+  .faqAnswer {transition: grid-template-rows var(--disclose), opacity var(--fade)}
+  .faqAnswer[aria-hidden=false] p {animation:detailFade var(--disclose)}
+}
+@media (max-width: 1100px) {
+  .faqPanel {grid-template-columns: minmax(0,1.36fr) minmax(0,1fr)}
+  .faqAnswer p {padding-inline-end: 1em}
+}
+@media (max-width: 900px) {
+  .faqPanel {grid-template-columns: minmax(0,1fr)}
+  .questionBanner {position: relative; inset-block-start: auto; height: auto; aspect-ratio: 2.3; margin-block-start: var(--frame)}
+  .questionPortrait {object-position: center 50%}
+  .questionBanner .askLink {bottom: 16px}
+}
+@media (max-width: 630px) {
+  .faqPanel {--frame: 8px; --row-size: 64px}
+  .questionGrid {padding-inline: 10px}
+  .questionTile {font-size: 17px; gap: .7em; padding-block: 1em}
+  .faqAnswer p {padding-inline-end: 0}
+  .questionBanner {aspect-ratio: 1.45}
+  .questionPortrait {object-position: center 61%}
+}

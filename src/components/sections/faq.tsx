@@ -1,110 +1,130 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Plus } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { Icon } from '../folio/Ui'
+import { focusSection } from '../folio/Editorial'
 
 const faqs = [
   {
-    q: "Как организован процесс импортозамещения зарубежных АСУТП (Siemens, Schneider, Yokogawa)?",
-    a: "Выполняем полный комплекс ретрофита: обследуем действующий объект, снимаем карты сигналов и алгоритмы, разрабатываем новый комплект РД на базе отечественных ПТК («БАЗИС», «СУРА», TREI, АБАК). Собираем и тестируем шкафы заранее, благодаря чему переключение на новую автоматику выполняется за 1–3 дня в согласованное технологическое окно без остановки завода.",
+    q: "Как проходит замена импортной АСУ ТП?",
+    a: "Изучаем сигналы и алгоритмы действующей системы. Подбираем замену для Siemens, Schneider или Yokogawa, собираем шкафы и проверяем их на стенде. С производством согласуем, когда и в каком порядке переключать оборудование.",
   },
   {
-    q: "Соответствуют ли решения Т3 требованиям к объектам КИИ и Приказу ФСТЭК № 239?",
-    a: "Да. Все базовые программно-технические комплексы (ПТК) и программные платформы («КАСКАД Цифра», MasterSCADA) включены в реестры Минпромторга и Минцифры РФ. Платформа «КАСКАД Цифра» прошла независимый аудит ФСТЭК на отсутствие уязвимостей и недекларированных возможностей (НДВ) и допущена к применению на объектах КИИ 2 и 3 категорий (ПП РФ № 1912).",
+    q: "Как подбираете решения для объектов КИИ?",
+    a: "Уточняем категорию объекта и требования вместе со службой информационной безопасности заказчика. Проверяем записи в реестрах и сертификаты для выбранного оборудования и ПО.",
   },
   {
-    q: "Как Т3 встраивается в проекты генподрядчиков на объектах строительства?",
-    a: "Работаем в двух форматах: субподрядчик по разделу АСУТП «под ключ» (от ТЗ и проектирования до ПНР и сдачи надзорным органам) либо технический партнёр уже на этапе тендера и сметного расчета. Мы готовим спецификации отечественного оборудования, устраняем коллизии в проекте и берем на себя инженерный раздел целиком.",
+    q: "Работаете с генподрядчиками?",
+    a: "Да. На этапе тендера помогаем составить смету и спецификацию. Можем взять на себя весь раздел АСУ ТП от технического задания до сдачи объекта.",
   },
   {
-    q: "Где расположено производство и как контролируется качество сборки шкафов?",
-    a: "Собственная производственная база расположена в Самаре (19 км). Внедрена система цифрового производства: электронный техпаспорт по QR-коду на каждом шкафу, сборка и пошаговый контроль ОТК на защищенных планшетах, сертифицированные электротехническая и метрологическая лаборатории (150+ поверенных приборов). Заказчик видит статус, фото и протоколы каждого шкафа онлайн до отгрузки.",
+    q: "Где собирают и проверяют шкафы?",
+    a: "В Самаре, на 19-м километре Московского шоссе. Отдел технического контроля проверяет каждый этап сборки. До отгрузки вам доступны фото и протоколы испытаний. Электронный паспорт открывается по QR-коду на шкафу.",
   },
   {
-    q: "Предоставляются ли исходные коды прикладного ПО и документация заказчику?",
-    a: "Заказчик получает полностью отлаженное исполняемое ПО, таблицы адресации и карты регистров Modbus/OPC UA, руководство оператора и полный комплект схем Э3 по ГОСТ. Передача открытых исходных кодов проектов ПЛК и SCADA осуществляется в соответствии с условиями договора.",
+    q: "Передаёте ли вы исходный код и схемы?",
+    a: "Передаём рабочее ПО, карты регистров, таблицы адресации, руководство оператора и принципиальные схемы Э3. Условия передачи исходного кода ПЛК и SCADA фиксируем в договоре.",
   },
   {
-    q: "Что входит в шефмонтаж и пусконаладочные работы (ПНР)?",
-    a: "Выезд сертифицированных инженеров Т3 на объект в любой регион РФ: входной контроль монтажа, прозвонка кабельных линий, юстировка датчиков КИПиА, параметрирование ЧРП, комплексное тестирование алгоритмов регулирования и контуров ПАЗ, оформление протоколов опробования и инструктаж дежурной службы.",
+    q: "Что входит в пусконаладку?",
+    a: "Инженеры проверяют монтаж и кабельные линии, настраивают датчики и приводы, испытывают алгоритмы управления и защиты. По итогам оформляют протоколы и обучают дежурную смену.",
   },
   {
-    q: "Как обеспечивается гарантия и архив проектных данных после ввода?",
-    a: "Стандартная гарантия на шкафы и системы — от 12 до 24 месяцев с момента ввода. В Т3 ведется пожизненный архив выполненных проектов: документация, ревизии схем и конфигурации доступны службе заказчика даже в случае утраты архива на предприятии.",
+    q: "Какой срок гарантии на шкафы и системы?",
+    a: "От 12 до 24 месяцев с момента ввода шкафа или системы в эксплуатацию. Схемы, конфигурации и документацию храним в архиве проекта.",
   },
   {
-    q: "Возможна ли интеграция робототехнических комплексов (РТК) и машинного зрения?",
-    a: "Да, Т3 реализует проекты промышленной роботизации (коботы, роботизированная сварка, окраска, укладка и паллетизация) и внедряет системы компьютерного зрения (СТЗ) для контроля геометрии и отбраковки изделий на конвейерах с подтвержденной точностью более 90% без участия человека.",
+    q: "Внедряете роботов и машинное зрение?",
+    a: "Да. Встраиваем роботов для сварки, окраски и укладки продукции. Системы машинного зрения проверяют геометрию изделий и помогают отбраковывать детали прямо на конвейере.",
   },
 ];
 
 export function FAQ() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [expanded, setExpanded] = useState<number | null>(null)
+  const list = useRef<HTMLDivElement>(null)
 
-  const toggle = (i: number) => {
-    setOpenIndex((prev) => (prev === i ? null : i));
-  };
+  // Wait for both rows to settle before measuring the selected question.
+  useEffect(() => {
+    if (expanded === null) return
+    const row = list.current?.children[expanded]
+    if (!row) return
+    let cancelled = false
+    const start = window.scrollY
+    const frame = requestAnimationFrame(async () => {
+      const transitions = list.current?.querySelectorAll('.faqAnswer') ?? []
+      await Promise.allSettled(Array.from(transitions).flatMap(answer =>
+        answer.getAnimations().map(animation => animation.finished)
+      ))
+      if (cancelled || Math.abs(window.scrollY - start) > 4) return
+      const { top, bottom } = row.getBoundingClientRect()
+      const clearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+      const offset = Math.min(top - clearance - 8, Math.max(0, bottom + 76 - innerHeight))
+      if (offset) window.scrollBy({
+        top: offset, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      })
+    })
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(frame)
+    }
+  }, [expanded])
+
+  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (event.key === 'Escape') {
+      setExpanded(null)
+      return
+    }
+    const last = faqs.length - 1
+    const destinations: Record<string, number> = {
+      ArrowUp: index === 0 ? last : index - 1,
+      ArrowDown: index === last ? 0 : index + 1,
+      Home: 0,
+      End: last,
+    }
+    const next = destinations[event.key]
+    if (next === undefined || event.altKey || event.metaKey || event.ctrlKey) return
+    event.preventDefault()
+    const button = list.current?.children[next]?.querySelector('button')
+    button?.focus({ preventScroll: true })
+    button?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }
 
   return (
-    <section className="bg-surface-warm">
-      <div className="mx-auto w-full max-w-[900px] px-6 py-20 md:py-28">
-        <div className="pb-8">
-          <h2 className="text-graphite text-xl md:text-2xl font-bold tracking-tight">
-            Инженерные вопросы и{"\u00A0"}ответы
-          </h2>
-        </div>
-
-        <div className="divide-y divide-divider">
-          {faqs.map((faq, i) => {
-            const isOpen = openIndex === i;
+    <section className="questions spread" id="faq" aria-labelledby="questions-title">
+      <h2 id="questions-title">Частые вопросы</h2>
+      <div className="faqPanel" style={{ '--question-count': faqs.length } as CSSProperties}>
+        <div className="questionGrid" ref={list}>
+          {faqs.map(({ q, a }, index) => {
+            const open = expanded === index
             return (
-              <div key={i} className="py-2">
-                <button
-                  onClick={() => toggle(i)}
-                  className="w-full text-left py-4 flex items-center justify-between gap-4 group focus:outline-none"
-                >
-                  <span
-                    className={`text-[15px] font-bold tracking-tight transition-colors duration-200 ${
-                      isOpen ? "text-graphite" : "text-iron group-hover:text-graphite"
-                    }`}
-                  >
-                    {faq.q}
-                  </span>
-                  <motion.div
-                    animate={{ rotate: isOpen ? 45 : 0 }}
-                    transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
-                    className="shrink-0 mt-0.5"
-                  >
-                    <Plus
-                      className={`w-5 h-5 transition-colors duration-200 ${
-                        isOpen ? "text-graphite" : "text-pewter group-hover:text-graphite"
-                      }`}
-                      strokeWidth={1.25}
-                    />
-                  </motion.div>
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="overflow-hidden"
-                    >
-                      <p className="text-iron text-[13px] leading-relaxed pb-5 pr-8">
-                        {faq.a}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+              <div className="questionRow" key={q}>
+                <h3>
+                  <button className="questionTile" type="button" aria-expanded={open} aria-controls={'answer-' + index}
+                    onClick={() => setExpanded(open ? null : index)}
+                    onKeyDown={event => navigate(event, index)}>
+                    {q}<Icon name="plus" />
+                  </button>
+                </h3>
+                <div id={'answer-' + index} className="faqAnswer" aria-hidden={!open}>
+                  <div><p>{a}</p></div>
+                </div>
               </div>
-            );
+            )
           })}
+        </div>
+        <div className="questionBanner">
+          <img className="questionPortrait" draggable="false" alt="Инженер рядом со шкафом автоматизации"
+            src="/studio/faq-day.webp" width={1122} height={1402} loading="lazy" />
+          <button type="button" className="askLink act" onClick={() => {
+            focusSection('project-brief')
+            requestAnimationFrame(() => {
+              const message = document.getElementById('contact-message')
+              message?.focus({ preventScroll: true })
+              message?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+            })
+          }}>Задать вопрос</button>
         </div>
       </div>
     </section>
-  );
+  )
 }

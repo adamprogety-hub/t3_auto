@@ -1,0 +1,322 @@
+/* Task carousel */
+.production {
+  margin: var(--spacer) 0;
+  border-radius: var(--section-radius);
+  overflow: clip;
+  container-type: inline-size;
+  background: #fff;
+}
+.production :is(button, a):focus-visible {
+  outline: 2px solid #222328;
+  outline-offset: 4px;
+}
+.industries {
+  padding-top: var(--section-pad);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(167deg, #e6e7e9, #f2f2f3 60%, #e9eaec);
+  overflow: clip;
+  text-align: center;
+  isolation: isolate;
+}
+.folio .industries h2 {
+  padding-inline: var(--inner);
+}
+.sectorLive {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sectorDeck {
+  isolation: isolate;
+  margin-top: clamp(28px, 3.2cqw, 64px);
+  flex-grow: 1;
+  height: min(32.8cqw, 540px);
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+/* Fade across the full deck, including the gaps between moving cards. */
+.sectorDeck::before,
+.sectorDeck::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 34%;
+  z-index: 101;
+  pointer-events: none;
+}
+.sectorDeck::before {
+  --blur: blur(clamp(5px, 0.68cqw, 12px));
+  --ramp: linear-gradient(transparent, rgb(0 0 0 / 12%) 22%, #000 81%);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  -webkit-mask-image: var(--ramp);
+  mask-image: var(--ramp);
+}
+.sectorDeck::after {
+  z-index: 102;
+  background: linear-gradient(
+    rgb(255 255 255 / 0),
+    rgb(255 255 255 / 6%) 18%,
+    rgb(255 255 255 / 30%) 42%,
+    rgb(255 255 255 / 70%) 68%,
+    rgb(255 255 255 / 96%) 89%,
+    #fff 98%
+  );
+}
+.sectorDeck[data-drag],
+.sectorDeck[data-drag] * {
+  cursor: grabbing;
+}
+.sectorCard {
+  width: min(26.8%, 440px);
+  aspect-ratio: 5/6;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  border-radius: 16% / 13.333%;
+  transform-origin: center;
+  text-align: left;
+  color: #fff;
+}
+.folio main .sectorCard:is(:active,[data-pressed]) {
+  scale: 1;
+}
+.sectorTile {
+  position: absolute;
+  display: block;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: #292a2e;
+  isolation: isolate;
+  box-shadow:
+    0 12px 32px #1c202510,
+    0 1px 5px #1c202507;
+  transition:
+    transform 0.54s var(--move),
+    box-shadow 0.45s;
+}
+.sectorPhoto {
+  position: absolute;
+  display: block;
+  inset: 0;
+  overflow: hidden;
+}
+.sectorPhoto img {width:100%;height:100%;object-fit:cover;pointer-events:none}
+.sectorTile .sectorPhoto {transition:transform .7s var(--move)}
+.sectorTile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff38;
+  pointer-events: none;
+}
+.sectorCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  inset: 4.15% 5% auto;
+  position: absolute;
+  padding: 2% 2% 2% 7%;
+  border-radius: 100px;
+  z-index: 1;
+  background: #15171aa8;
+  backdrop-filter: blur(19px);
+  -webkit-backdrop-filter: blur(19px);
+  box-shadow: inset 0 1px 1px #ffffff19;
+  line-height: 1.16;
+}
+.sectorCaption strong {
+  display: block;
+  font-size: clamp(14px, 1.38cqw, 24px);
+  font-weight: 545;
+  letter-spacing: -0.032em;
+}
+.sectorCaption span span {
+  display: block;
+  margin-top: 0.28em;
+  font-size: clamp(11px, 1.04cqw, 18px);
+  color: #ffffffdb;
+  letter-spacing: -0.015em;
+}
+.sectorDeck:not([data-drag]) .sectorCard:is(:focus-visible, [aria-current]) .sectorPhoto {
+  filter: saturate(0.85);
+}
+@media (hover: hover) {
+  .sectorDeck:not([data-drag]) .sectorCard:hover .sectorTile {
+    transform: translateY(-3.2%);
+    box-shadow: 0 22px 40px #17191c21;
+  }
+  .sectorDeck:not([data-drag]) .sectorCard:hover .sectorPhoto {
+    filter: saturate(0.9);
+    transform: scale(1.035);
+  }
+  .sectorCard:hover .sectorCaption i {
+    background: white; color: var(--coal); scale: 1.06;
+  }
+}
+
+@container (max-width: 1050px) {
+  .sectorCard {
+    width: 30%;
+  }
+  .sectorDeck {
+    height: 37cqw;
+  }
+  .industries {
+    padding-top: min(6cqw, 4svh);
+  }
+  .sectorCaption strong {
+    font-size: 1.55cqw;
+  }
+  .sectorCaption span span {
+    font-size: 1.24cqw;
+  }
+}
+@container (max-width:760px) {
+  .production .industries {
+    padding-top: 46px;
+  }
+  .sectorCard {
+    width: 40%;
+  }
+  .sectorDeck {
+    height: 56.2cqw;
+    margin-top: 6cqw;
+  }
+  .sectorCaption strong {
+    font-size: 2.08cqw;
+  }
+  .sectorCaption span span {
+    font-size: 1.68cqw;
+  }
+}
+@container (max-width:575px) {
+  .sectorCard {
+    width: clamp(60%, 35svh, 78%);
+  }
+  .sectorDeck {
+    height: min(82.5cqw, 49svh);
+    margin-top: clamp(20px, 3.2svh, 36px);
+  }
+  .sectorCaption {
+    padding: 0.37em 0.37em 0.37em 0.8em;
+    min-height: 44px;
+  }
+  .sectorCaption strong {
+    font-size: clamp(12.5px, 3.55cqw, 17px);
+  }
+  .sectorCaption span span {
+    font-size: clamp(10.5px, 2.85cqw, 14px);
+  }
+
+}
+@container (max-width:340px) {
+  .sectorCard {
+    width: clamp(67%, 35svh, 78%);
+  }
+  .sectorDeck {
+    height: min(92cqw, 49svh);
+  }
+  .sectorCaption {
+    padding-left: 10px;
+  }
+  .sectorCaption strong {
+    font-size: 12px;
+  }
+  .sectorCaption span span {
+    font-size: 10px;
+  }
+}
+
+.folio .production .industries {min-height:0}
+.sectorCard .sectorCaption {
+  padding: 4% 5% 4% 7%;
+  border-radius: 2em;
+  background: linear-gradient(130deg,#161719d6,#252628b8);
+  box-shadow: inset 0 0 0 1px #ffffff30, inset 0 1px 1px #ffffff36;
+}
+.sectorCaption i {
+  display:grid;place-items:center;flex:none;
+  width:clamp(26px,2.4cqw,40px);aspect-ratio:1;border-radius:50%;
+  background:#ffffff26;box-shadow:var(--shine);
+  transition:background .3s,color .3s,scale .32s var(--spring);
+}
+.sectorCaption svg {width:55%}
+.sectorCard[aria-current] i {background:#fff;color:var(--coal)}
+@container (max-width:760px) {
+  .sectorCaption strong {font-size:clamp(13px,3cqw,17px)}
+  .sectorCaption span span {font-size:clamp(11px,2.9cqw,14px)}
+  .sectorCard .sectorCaption {border-radius:1.55em}
+}
+@container (max-width:340px) {
+  .sectorCard {width:82%}
+}
+.sectorCaption strong {overflow-wrap:anywhere}
+
+.sectorIndex {
+  position: relative;
+  background: white;
+  padding: 8px 2% clamp(18px, 3svh, 42px);
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(5px, .75cqw, 16px);
+}
+.sectorIndex button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  font-size: clamp(13px, 1.08cqw, 19px);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  font-weight: 510;
+  background: var(--paper);
+  min-height: max(44px, 3em);
+  padding: .5em 1em;
+  border-radius: 100px;
+}
+.sectorIndex button:hover {background:#dedee0}
+.sectorIndex button[aria-pressed=true] {background:var(--coal);color:white}
+
+.taskActions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px;
+  padding-top:20px;
+  border-top:1px solid var(--line);
+}
+.toStage {
+  display:flex;
+  align-items:center;
+  gap:20px;
+  text-align:left;
+  font-weight:540;
+  line-height:1.25;
+}
+.toStage small {display:block;color:var(--quiet);font-weight:440;margin-bottom:3px}
+.toStage {border-radius:18px;background:var(--paper);padding:.75em 1.25em}
+.toStage:hover {background:#e5e6e9}
+@container (max-width: 1030px) {
+  .sectorIndex {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-inline:6%}
+}
+@container (max-width: 575px) {
+  .sectorIndex {grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:4%;gap:6px}
+  .sectorIndex button {font-size:clamp(12px,3.52cqw,15px);padding-inline:.4em;gap:.25em}
+}
+@media (max-width: 540px) {
+  .taskActions > button {width:100%;justify-content:center;text-align:center}
+  .taskActions .act {min-height:48px}
+}

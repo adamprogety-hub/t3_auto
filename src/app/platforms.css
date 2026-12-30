@@ -1,0 +1,261 @@
+/* One regional palette for both the country and office views. */
+.regionAtlas {position:absolute;inset:0;width:100%;height:100%;fill:#e3e5e8;stroke:#fff}
+.regionAtlas path {vector-effect:non-scaling-stroke;stroke-width:1.15;transition:fill .26s}
+.regionAtlas path[data-region] {fill:#93969e;cursor:pointer}
+.regionAtlas path:is([data-current],[data-region]:hover) {fill:#303238}
+:is(.platformPin,.officePin) {
+  position:absolute;translate:-50% -50%;white-space:nowrap;min-height:32px;
+  color:#3e4147;letter-spacing:-.03em;font-weight:510;
+  text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 6px #fff,0 0 8px #fff;
+}
+:is(.platformPin,.officePin):is([data-lit],[aria-pressed=true],:hover,:focus-visible) {color:#121316;font-weight:630;z-index:1}
+.platforms {
+  margin: var(--spacer) var(--rim);
+  border-radius: var(--section-radius);
+  padding: var(--section-pad) var(--inner) clamp(18px, 2.15vw, 38px);
+  background: white;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--title-gap);
+}
+.platformGrid {
+  display: grid;
+  grid-template-columns: max(256px, 28%) minmax(0, 1fr);
+  column-gap: 3%;
+}
+.platformIndex {
+  display: grid;
+  gap: clamp(6px, .56vw, 10px);
+  align-self: start;
+}
+.platformIndex button {
+  display: flex;
+  align-items: center;
+  gap: .84em;
+  text-align: start;
+  padding: .6em 1em .6em .6em;
+  background: #f3f4f6;
+  border-radius: 1.24em;
+  font-size: clamp(15px, 1.24vw, 23px);
+  font-weight: 550;
+  letter-spacing: -.035em;
+  line-height: 1.17;
+  overflow-wrap: anywhere;
+}
+.platformIndex img {
+  flex: none;
+  width: 2.7em;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: .75em;
+  outline: 1px solid #13182117;
+  outline-offset: -1px;
+}
+.platformIndex small {
+  display: block;
+  font-size: max(13px, .82em);
+  letter-spacing: -.02em;
+  color: #61646c;
+  font-weight: 440;
+  margin-top: .24em;
+}
+.platformIndex svg {width: 1.05em; margin-inline-start: auto; color: #63676f}
+.platformIndex button[data-lit] {
+  background: #232428;
+  color: white;
+  box-shadow: var(--shine);
+}
+.platformIndex [data-lit] small {color: #d3d5da}
+.platformIndex [data-lit] svg {color: white}
+.platformIndex [aria-pressed=true] .crossbar {opacity: 0; transform: rotate(90deg)}
+.platformIndex button:not([data-lit]):hover {background: #e8eaee}
+
+/* Keep the atlas anchored to the same point when the specification expands. */
+.platformStage {
+  display: grid;
+  container-type: inline-size;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+.platformCanvas {
+  grid-area: 1 / 1;
+  position: relative;
+  overflow: clip;
+  width: 100%;
+  aspect-ratio: 1.5;
+}
+.platformMap {
+  width: 100%;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  translate: 0 -50%;
+  aspect-ratio: 1530 / 850;
+  font-size: clamp(12px, 1.68cqw, 21px);
+}
+.platformMap .platformPin {
+  font-size: inherit;
+  min-height: clamp(28px, 5cqw, 44px);
+  min-width: 44px;
+}
+.platformPin span {display: block; padding: .2em .16em; border-radius: 99px}
+.platformPin[data-lit] span {
+  color: white;
+  background: #303238;
+  text-shadow: none;
+  box-shadow: 0 2px 6px #1013181c;
+  padding-inline: .62em;
+}
+.platformCanvas:has(+ .platformDetails) .platformMap {
+  width: 136%;
+  translate: 0 -60%;
+}
+.platformCanvas:has(+ .platformDetails) {
+  mask-image: linear-gradient(90deg, black 44%, transparent 76%);
+}
+.platformDetails {
+  grid-area: 1 / 1;
+  /* Keep the western regions accessible in both writing directions. */
+  justify-self: right;
+  position: relative;
+  width: max(298px, 45%);
+  display: grid;
+  padding: .85em;
+  gap: 1em;
+  background: linear-gradient(150deg,#ffffffed,#f8f9fbe6);
+  -webkit-backdrop-filter: blur(28px) saturate(135%);
+  backdrop-filter: blur(28px) saturate(135%);
+  border-radius: 1.95em;
+  box-shadow: var(--glass-edge), 0 12px 46px #22283417, 0 0 0 1px #2324280b;
+  font-size: clamp(15px, 1.84cqw, 20px);
+  line-height: 1.42;
+  letter-spacing: -.02em;
+  scroll-margin-block: 14px 74px;
+  touch-action: pan-y pinch-zoom;
+  overflow-wrap: anywhere;
+}
+.platformDetails:focus {outline: none}
+.platformPhoto {position: relative; border-radius: 1.2em; overflow: hidden; aspect-ratio: 2.15}
+.platformPhoto img {width: 100%; height: 100%; object-fit: cover}
+.platformPhoto button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffffdc;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shine), var(--card-shadow);
+}
+.platformPhoto button:hover {background: white}
+.platformPhoto button svg {rotate: 45deg}
+.platformCopy {padding-inline: .52em; color: #4a4e56}
+.platformCopy small {display: block; font-size: .9em; color: #60636a; line-height: 1.35}
+.folio .platformCopy h3 {color: var(--coal); font-size: 1.75em; margin: .22em 0 .45em}
+.platformCopy p {text-wrap: pretty}
+.platformCopy details {border-top: 1px solid var(--line); margin-block: 1em -.4em}
+.platformCopy summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  color: var(--coal);
+  font-weight: 530;
+  min-height: 46px;
+  list-style: none;
+}
+.platformCopy summary::-webkit-details-marker {display: none}
+.platformCopy li {padding-block: .62em; border-top: 1px solid var(--line); font-size: .94em}
+.platformActions {display: flex; gap: .7em; align-items: center}
+.platformActions .switches {display: none}
+.platformDetails .act {flex: 1; font-size: 1em; white-space: normal}
+.vendorDocuments {border-top: 1px solid var(--line)}
+.certificatesLink {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: start;
+  width: 100%;
+  gap: 12px;
+  padding-block-start: clamp(16px,1.5vw,30px);
+  font-size: var(--lead-size);
+  font-weight: 550;
+  letter-spacing: -.03em;
+  line-height: 1.25;
+  scroll-margin-block-end: 78px;
+}
+.certificatesLink svg {padding: .38em; height: 2em; width: 2em; background: #f0f1f3; border-radius: 50%}
+.certificatesLink:hover svg {background: #e6e8ec}
+.certificatesLink[aria-expanded=true] svg {color: white; background: var(--coal)}
+.vendorDocuments .certificates {border-top: none; padding-top: 18px; scroll-margin-top: 80px}
+.certificates .documentList summary {font-size: clamp(16px, 1.14vw, 20px); letter-spacing: -.025em; line-height: 1.35}
+.certificates .documentList a {background: var(--paper); padding: 10px 18px; min-height: 44px; border-radius: 24px}
+.certificates .documentList a:hover {background: #e8eaee}
+@media (prefers-reduced-motion: no-preference) {
+  .platformMap {transition: width .48s var(--move), translate .48s var(--move)}
+  .platformDetails {animation: detailFade .32s var(--move)}
+  .platformCopy details[open] ul {animation: detailFade var(--disclose)}
+}
+@media (min-width: 961px) and (max-width: 1170px) {
+  .platformGrid {column-gap: 2%}
+  .platformMap {font-size: 12px}
+  .platformCanvas:has(+ .platformDetails) .platformMap {width: 116%}
+}
+@media (max-width: 960px) {
+  .platformGrid {grid-template-columns: minmax(0, 1fr); gap: 16px}
+  .platformIndex {
+    display: flex;
+    margin-inline: calc(-1 * var(--inner));
+    padding-inline: var(--inner);
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: var(--inner);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent, black var(--inner), black calc(100% - var(--inner)), transparent);
+  }
+  .platformIndex::-webkit-scrollbar {display: none}
+  .platformIndex button {
+    flex: none;
+    font-size: 16px;
+    max-width: 90%;
+    gap: .7em;
+    scroll-snap-align: center;
+  }
+  .folio .platformIndex button:focus-visible {outline-offset: -3px}
+  .platformStage {gap: 16px}
+  .platformCanvas {aspect-ratio: 1.8}
+  .platformStage .platformCanvas:has(+ .platformDetails) {mask-image: none}
+  .platformStage .platformCanvas .platformMap {width: 100%; translate: 0 -50%; font-size: clamp(13px, 2.1cqw, 16px)}
+  .platformDetails {
+    grid-area: 2 / 1;
+    width: 100%;
+    font-size: 16px;
+    background: #f4f5f7;
+    box-shadow: none;
+    border-radius: 24px;
+  }
+  .platformActions .switches {display: flex}
+  .platformActions .switches button {width: 44px}
+  .platformActions .switches button:first-child {background: #e5e7eb}
+}
+@media (min-width: 641px) and (max-width: 960px) {
+  .platformDetails {grid-template-columns: minmax(0, 40fr) minmax(0, 60fr)}
+  .platformPhoto {grid-row: 1 / 3; align-self: start; width: 100%; aspect-ratio: 1.08}
+  .platformActions {align-self: end}
+}
+@media (max-width: 640px) {
+  .platformCanvas {aspect-ratio: 1.2; mask-image: linear-gradient(90deg, black 92%, transparent)}
+  .platformStage .platformCanvas:has(+ .platformDetails) {mask-image: linear-gradient(90deg, black 92%, transparent)}
+  .platformStage .platformCanvas .platformMap {width: 250%; translate: 0 -62%; font-size: clamp(12px, 3.65cqw, 16px)}
+  .platformMap .platformPin {min-height: clamp(30px, 10.5cqw, 44px)}
+  .platformIndex button {font-size: 15px}
+  .platformActions .act {padding-inline: .6em; line-height: 1.15}
+  .platformCopy {padding-inline: .25em}
+}

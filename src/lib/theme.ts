@@ -18,9 +18,9 @@ export const THEMES: ThemeOption[] = [
     id: "default",
     label: "Индустриальная",
     enLabel: "Industrial Light",
-    description: "Светлый строгий инженерный минимализм (Графит и оранж)",
-    enDescription: "Light engineering minimalism (Graphite & orange)",
-    colors: ["#FFFFFF", "#212529", "#E66826"],
+    description: "Светлый строгий инженерный минимализм (Графит и хром)",
+    enDescription: "Light engineering minimalism (Graphite & chrome)",
+    colors: ["#f5f5f7", "#151516", "#8d9095"],
   },
   {
     id: "presentation",
@@ -68,8 +68,6 @@ export function useTheme() {
 
   useEffect(() => {
     const saved = (localStorage.getItem("preferred-theme") as Theme) || "default";
-    setThemeState(saved);
-    applyTheme(saved);
 
     const handleThemeChange = (e: Event) => {
       const customEvent = e as CustomEvent<{ theme: Theme }>;
@@ -79,6 +77,7 @@ export function useTheme() {
     };
 
     window.addEventListener("theme-changed", handleThemeChange);
+    applyTheme(saved);
     return () => {
       window.removeEventListener("theme-changed", handleThemeChange);
     };

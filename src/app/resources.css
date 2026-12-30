@@ -1,0 +1,186 @@
+/* Shared photo treatment for cooperation and materials. */
+.resourcePhoto {
+  border-radius: var(--round);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #e9edf0;
+}
+.resourcePhoto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(.75);
+}
+
+.materialsPanel {
+  --frame: clamp(10px,1vw,18px);
+  --list-pad: clamp(24px, 3.2vw, 58px);
+  --control-h: clamp(50px,3.8vw,64px);
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.18fr);
+  container: materials / inline-size;
+  background: white;
+  padding: var(--frame);
+  border-radius: var(--section-radius);
+  box-shadow: var(--card-shadow);
+  margin-block-start: var(--title-gap);
+}
+.materialsPanel .resourcePhoto {
+  border-radius: calc(var(--section-radius) - var(--frame) + 2px);
+}
+.materialsPanel img {object-position: center 60%}
+.materialIndex.resourceBody {
+  gap: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 var(--list-pad);
+}
+.materialIndex button {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: start;
+  gap: 1em;
+  padding-block: clamp(18px,1.6vw,32px);
+  scroll-margin-block: 84px;
+}
+.materialIndex button + button {border-block-start: 1px solid var(--seam)}
+.fileCopy {display: grid; gap: .32em; min-width: 0; overflow-wrap: anywhere}
+.fileCopy small {
+  font-size: var(--micro);
+  font-weight: 510;
+  letter-spacing: 0;
+  color: #63676e;
+  font-variant-numeric: tabular-nums;
+}
+.fileCopy strong {
+  font-size: clamp(19px,1.53vw,28px);
+  font-weight: 555;
+  line-height: 1.17;
+  letter-spacing: -.037em;
+  text-wrap: pretty;
+}
+.fileUse {
+  font-size: clamp(14px,1.05vw,19px);
+  color: #575b62;
+  line-height: 1.38;
+  letter-spacing: -.017em;
+  text-wrap: pretty;
+}
+.fileToggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(42px,3.15vw,56px);
+  aspect-ratio: 1;
+  background: #f0f2f5;
+  border-radius: 50%;
+}
+.fileToggle svg {width: 50%}
+.materialIndex button[aria-expanded=true] .fileToggle {background: var(--coal); color: white}
+.materialIndex button[aria-expanded=true] small {color: var(--coal)}
+.materialIndex button:focus-visible {outline: 2px solid #494c53; outline-offset: 3px; border-radius: 12px}
+@media (hover: hover) {
+  .materialIndex button[aria-expanded=false]:hover .fileToggle {background: #e3e6eb; scale: 1.06}
+}
+
+/* Keep the list and the photograph anchored while the controls unfold. */
+.downloadSlot {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.downloadSlot[inert] {grid-template-rows: 0fr; opacity: 0}
+.downloadClip {min-height: 0; overflow: hidden}
+.downloadPanel {padding-block-start: var(--frame)}
+.downloadPanel .inquiry {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  column-gap: var(--list-pad);
+  background: #f3f5f7;
+  border-radius: calc(var(--section-radius) - var(--frame) + 2px);
+  padding: clamp(18px,1.85vw,32px) var(--form-pad);
+}
+.deliveryFields {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  gap: 8px 14px;
+  min-width: 0;
+}
+.deliveryFields input {background: white; scroll-margin-block: 90px}
+.deliveryFields small {grid-column: 2; padding-inline-start: .45em}
+.channelSwitch {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #e5e8ed;
+  border-radius: 999px;
+  padding: 3px;
+  align-self: start;
+}
+.channelSwitch::before {
+  content: '';
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  width: calc(50% - 3px);
+  z-index: -1;
+  background: white;
+  border-radius: inherit;
+  box-shadow: 0 1px 5px #17191e21;
+}
+.channelSwitch:has(button:last-child[aria-pressed=true])::before {translate: 100%}
+.channelSwitch:dir(rtl):has(button:last-child[aria-pressed=true])::before {translate: -100%}
+.channelSwitch button {
+  min-height: calc(var(--control-h) - 6px);
+  padding-inline: 1.08em;
+  border-radius: inherit;
+  font-weight: 525;
+  font-size: max(14px,var(--caption));
+}
+.channelSwitch button[aria-pressed=false] {color: #52565d}
+.downloadPanel .resourceActions {gap: var(--form-gap)}
+.downloadPanel .briefSubmit {width: auto; min-width: 10.75em; padding-inline: 1em; scroll-margin-block-end: 78px}
+.downloadPanel .consentLine {font-size: max(14px,var(--micro))}
+.downloadPanel .consentLine label {min-height: 26px}
+.downloadPanel .consentLine button {margin: 0; margin-inline-start: 26px; min-height: 24px; text-align: start}
+@media (prefers-reduced-motion:no-preference) {
+  .downloadSlot {transition: grid-template-rows var(--disclose), opacity var(--fade)}
+  .branchInfo p span,.prepared {animation: showResource .22s ease-out}
+  @keyframes showResource {from {opacity:0} to {opacity:1}}
+}
+@container materials (max-width: 985px) {
+  .downloadPanel .inquiry {grid-template-columns: minmax(0,1fr)}
+  .downloadPanel .resourceActions {flex-direction: row; align-items: center}
+}
+@container materials (max-width: 510px) {
+  .downloadPanel .inquiry {padding: 16px}
+  .deliveryFields {grid-template-columns: minmax(0,1fr); gap: 10px}
+  .deliveryFields small {grid-column: 1}
+  .downloadPanel .resourceActions {flex-direction: column; align-items: stretch; gap: 14px}
+  .downloadPanel .consentLine {font-size: 13px}
+}
+@media (max-width: 1000px) {
+  .materialsPanel {grid-template-columns: minmax(0,1fr) minmax(0,1.42fr)}
+}
+@media (max-width: 900px) {
+  .materialsPanel {grid-template-columns: minmax(0,1fr)}
+  .materialsPanel .resourcePhoto {aspect-ratio: 2.8}
+  .materialIndex.resourceBody {padding: 4px var(--form-pad) 0}
+  .materialIndex button {padding-block: 18px}
+  .downloadPanel {padding-block-start: 0}
+}
+@media (max-width: 630px) {
+  .materialsPanel {--frame: 8px}
+  .materialsPanel .resourcePhoto {aspect-ratio: 2.25}
+  .materialIndex.resourceBody {padding-inline: 10px}
+  .materialIndex button {gap: 12px}
+  .fileToggle {width: 36px}
+  .fileCopy strong {font-size: 18px}
+}

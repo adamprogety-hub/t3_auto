@@ -1,0 +1,205 @@
+/* Shared controls for the three ways to get in touch. */
+.partnership,.resources,.contactSpread {
+  --form-pad:clamp(18px,2.2vw,40px);
+  --form-gap:clamp(16px,1.5vw,26px);
+  --control-h:var(--action-height);
+  --form-size:clamp(16px,1.08vw,19px);
+  --caption:max(14px,var(--caption-size));
+  --micro:clamp(13px,.85vw,15px);
+  --seam:#2228351c;
+  --field-radius:calc(var(--round) * .63);
+  --muted-field:#65676e;
+}
+.resourceBody,.inquiry {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:var(--form-gap);
+  min-width:0;
+  font-size:var(--form-size);
+  letter-spacing:-.025em;
+  line-height:1.28;
+}
+.resourceBody {
+  background:var(--surface-card);
+  border-radius:var(--round);
+  box-shadow:var(--card-shadow);
+  padding:var(--form-pad);
+}
+.folio .inquiry h3 {font-size:clamp(23px,2.05vw,38px);letter-spacing:-.038em}
+.fieldGroup,.fieldPair {display:grid;gap:var(--form-gap);min-width:0}
+.fieldPair {grid-template-columns:repeat(2,minmax(0,1fr))}
+.briefField {position:relative;display:grid;align-content:start;gap:.48em;min-width:0}
+.briefField>:is(span,label) {font-size:var(--caption);font-weight:530;letter-spacing:-.014em;padding-left:.2em}
+.briefField :where(input:not([type=hidden]),textarea),.deliveryFields input {
+  display:block;width:100%;min-width:0;height:var(--control-h);padding:0 1em;
+  color:var(--coal);background:#f5f6f8;border:1px solid #e6e8ec;
+  margin:0;border-radius:clamp(12px,.95vw,18px);outline:none;
+  font:inherit;font-weight:420;letter-spacing:-.018em;line-height:1.36;text-overflow:ellipsis;
+  transition:background .22s,border-color .22s,box-shadow .25s;
+}
+.inquiry :is(input,textarea)::placeholder {color:#70747e;opacity:1}
+.briefField :where(input:not([type=hidden]),textarea):hover,.deliveryFields input:hover {border-color:#c3c6cd}
+.briefField :where(input:not([type=hidden]),textarea):focus,.deliveryFields input:focus {
+  background:white;border-color:#494c53;box-shadow:0 0 0 3px #35394012;
+}
+.briefField textarea {height:6.25em;min-height:4.3em;padding:.8em 1em;text-overflow:clip;resize:none}
+.resourceActions {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.consentLine {
+  display:grid;
+  justify-items:start;
+  font-size:var(--micro);
+  color:#414349;
+  letter-spacing:-.015em;
+  gap:2px;
+}
+.consentLine label {display:flex;align-items:center;gap:8px;cursor:pointer;position:relative;min-height:21px}
+.consentLine input {cursor:pointer;flex:none;width:18px;height:18px;accent-color:var(--coal)}
+.consentLine input:focus-visible,.fileLine label:focus-within {outline:2px solid currentColor;outline-offset:3px}
+.consentLine button {margin-left:26px;min-height:20px;text-align:left;color:#585a60;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#999ba2}
+.consentLine button:hover {color:#000}
+.briefSubmit {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  min-height:var(--control-h);padding:.52em 1.24em;gap:.88em;
+  color:#fff;background:linear-gradient(120deg,#303136,#111214);
+  border-radius:999px;
+  box-shadow:inset 0 1px 2px #ffffff36,0 4px 12px #11121813;
+  font-size:var(--action-size);
+  font-weight:530;letter-spacing:-.025em;
+}
+.briefSubmit svg {width:1.14em;transition:transform .38s var(--spring)}
+.briefSubmit:enabled:hover svg {transform:translate(2px,-2px)}
+.resources .briefSubmit:enabled:hover svg {transform:translateY(2px)}
+.briefSubmit:disabled {background:#e8e9ec;color:#63656c;box-shadow:none}
+.prepared {align-items:flex-start}
+.prepared a {text-decoration:underline}
+.fileLine {display:flex;gap:12px;align-items:center;font-size:var(--micro);color:#54565d}
+.fileLine :is(button,label),.selectedService {
+  display:flex;align-items:center;gap:8px;min-width:0;
+  background:#f1f2f5;color:var(--coal);
+  border-radius:20px;
+  padding:.65em 1em;
+  font-weight:530;
+}
+.fileLine :is(button,label) {cursor:pointer;white-space:nowrap;max-width:45%;flex:none}
+.fileLine :is(button,label):hover {background:#e8e9ed}
+.fileLine button span {overflow:hidden;text-overflow:ellipsis}
+.fileLine small {font-size:inherit}
+.fileLine svg,.selectedService button {flex:none}
+.selectedService {font-size:var(--caption);justify-content:space-between;padding:.3em .4em .3em 1em;overflow-wrap:anywhere}
+.selectedService button {display:grid;place-items:center;border-radius:20px;background:#0001;padding:6px 12px;font-size:13px}
+.selectedService button:hover {background:var(--coal);color:white}
+
+@media (min-width:901px) and (max-width:1170px) {
+  .briefSubmit {font-size:14px;padding-inline:.93em;gap:.45em}
+  .resourceActions {gap:6px}
+}
+@media (min-width:901px) and (max-width:1000px) {
+  .partnership .briefSubmit svg,.resources .briefSubmit svg {display:none}
+  .partnership .briefSubmit,.resources .briefSubmit {padding-inline:.78em}
+  .consentLine {letter-spacing:-.025em}
+}
+@media (max-width:900px) {
+  .partnership,.resources,.contactSpread {--form-size:16px;--control-h:46px;--caption:13px;--field-radius:15px}
+  .briefSubmit {font-size:15px}
+}
+@media (max-width:630px) {
+  .partnership,.resources,.contactSpread {--form-pad:clamp(16px,5vw,22px);--form-gap:18px}
+  .fieldPair {grid-template-columns:minmax(0,1fr)}
+  .briefField textarea {min-height:6em}
+  .resourceActions {flex-direction:column;align-items:stretch}
+  .briefSubmit {width:100%}
+  .consentLine {font-size:13px}
+  .fileLine {flex-direction:column;align-items:flex-start;gap:8px}
+  .fileLine :is(button,label) {max-width:100%;font-size:14px}
+}
+
+.briefField:has([required]) > span::after {content:" *";font-weight:550;color:#686a70}
+.inquiry [role=alert] {font-size:13px;color:#9e391b}
+.inquiry input[aria-invalid=true] {border-color:#b84b26;background:#fff9f7}
+.draftPreview {display:grid;gap:12px;flex:1;overflow-wrap:anywhere;align-content:center}
+.draftPreview h3:focus {outline:none}
+.draftPreview textarea {
+  width:100%;padding:14px;min-height:100px;background:#f3f4f6;
+  border-radius:var(--field-radius);font:inherit;line-height:1.4;resize:vertical;
+}
+.draftPreview>div {display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.draftPreview button {min-height:44px}
+.draftPreview [role=status] {font-size:var(--caption)}
+.briefSubmit:enabled:hover {background:#393b41}
+.briefSubmit:disabled {cursor:default}
+.inquiry .fileLine {flex-wrap:wrap;gap:6px 12px}
+.fileLine small {flex:1;min-width:min(16em,100%)}
+
+/* Keep the editable fields in the grid to preserve their size and values during review. */
+.resourceBody.draftForm {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  container: draft / inline-size;
+  background: transparent;
+  box-shadow: none;
+  padding-block: var(--form-pad);
+  --form-gap: clamp(20px,1.85vw,32px);
+  --control-h: clamp(50px,3.8vw,64px);
+  --caption: clamp(15px,1.09vw,19px);
+}
+.draftFields,.draftForm .draftPreview {grid-area: 1 / 1; align-self: center}
+.draftForm .draftFields {display: grid; min-width: 0; gap: var(--form-gap)}
+.draftForm .draftFields[inert] {visibility: hidden}
+.draftForm .briefField :is(input,textarea) {
+  scroll-margin-block: 85px;
+  background-color: #f3f5f7;
+  border-color: transparent;
+  border-radius: clamp(14px,1.05vw,19px);
+}
+.draftForm .briefField :is(input,textarea):hover {border-color: #c9cdd2}
+.draftForm .briefField :is(input,textarea):focus {background: white; border-color: #494c53}
+.draftForm .briefField input[aria-invalid=true] {border-color: #b84b26; background: #fff9f7}
+.draftForm .briefField textarea {height: 7em; line-height: 1.45}
+.draftForm .briefField > span {padding-inline: 0}
+.draftForm .fieldPair {column-gap: calc(var(--form-gap)*.65)}
+.draftForm .consentLine {font-size: max(14px,var(--micro)); line-height: 1.3}
+.draftForm .consentLine label {min-height: 26px}
+.draftForm .consentLine button {margin: 0; margin-inline-start: 26px; min-height: 24px; text-align: start}
+.draftForm .consentLine input {border-radius: 6px}
+.draftForm .briefSubmit {padding-inline: 1.4em; font-size: var(--form-size)}
+.draftForm .draftPreview {gap: 0; min-width: 0; align-self: stretch; scroll-margin-block: 16px 76px; grid-template-rows: auto auto 1fr auto}
+.draftForm .draftPreview h3 {scroll-margin-block: 90px}
+.draftForm .draftPreview p {margin-block-start: .55em; color: #575b62}
+.draftForm .draftPreview p span {margin-inline-end: .55em; color: #676971}
+.draftForm .draftPreview textarea {
+  margin-block: calc(var(--form-gap) * .75);
+  min-height: 9em;
+  align-self: stretch;
+  font-size: max(16px,.96em);
+  padding-block: .7em;
+  line-height: 1.35;
+  resize: none;
+  background: #f3f5f7;
+  border-radius: var(--field-radius);
+}
+.draftForm .draftPreview > div {position: relative; gap: 10px 1.25em; font-weight: 510; font-size: var(--action-size)}
+.draftForm .draftPreview a {text-decoration: none}
+.draftForm .draftPreview button:hover {text-decoration: underline; text-underline-offset: .22em}
+.draftForm .draftPreview [role=status] {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  color: #53575e;
+}
+.draftForm .draftPreview [role=status]:empty {display: none}
+@container draft (max-width: 475px) {
+  .draftForm .fieldPair {grid-template-columns: minmax(0,1fr)}
+  .draftForm .resourceActions {flex-direction: column; align-items: stretch; gap: var(--form-gap)}
+  .draftForm .draftPreview > div {display: grid; padding-block-end: 20px; grid-template-columns: minmax(0,auto) minmax(0,auto); justify-content: space-between}
+  .draftForm .draftPreview :is(a,[role=status]) {grid-column: 1/-1}
+  .draftForm .draftPreview [role=status] {inset-block: auto 0; font-size: 13px}
+  .draftForm .draftPreview p {font-size: 14px}
+}
+
+.draftAttachment {margin-block-end: 1em; color: #505763; font-size: var(--caption)}
+@media (max-width: 630px) {
+  .draftForm .consentLine {font-size: 13px}
+  .draftForm .draftPreview > div {column-gap: 8px}
+  .draftForm .draftPreview textarea {min-height: 12em}
+}

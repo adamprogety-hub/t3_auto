@@ -1,0 +1,467 @@
+/* A short press, a damped return, and a single moving selection. */
+.folio {
+  --glint: inset 0 1px 1px #fff4, inset 0 -1px 1px #fff1;
+}
+/* Only the docked bar has a backdrop. The glass never fades its content. */
+.folio .island {
+  transition:
+    top 0.56s var(--settle),
+    width 0.58s cubic-bezier(0.23, 0.9, 0.22, 1);
+}
+.folio .island::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(165deg, #fff1, transparent 58%), rgb(29 30 33 / 0.84);
+  box-shadow:
+    var(--glint),
+    0 7px 25px #0e14242b;
+  backdrop-filter: blur(24px) saturate(138%);
+  -webkit-backdrop-filter: blur(24px) saturate(138%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.23s,
+    visibility 0s 0.23s;
+}
+.folio .island:is(.docked, [data-open])::before {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.38s var(--move) 0.08s, background-color .32s, box-shadow .32s;
+}
+/* Keep the full menu measured as its glass shell contracts around the section title. */
+.islandCapsule {
+  position:absolute;
+  left:50%;
+  top:0;
+  translate:-50% 0;
+  display:flex;
+  align-items:center;
+  height:100%;
+  gap:10px;
+  padding:var(--pad) 16px var(--pad) var(--pad);
+  width:max-content;
+  max-width:100%;
+  border-radius:inherit;
+  font-size:clamp(14px,1.04vw,18px);
+  letter-spacing:-.03em;
+  font-weight:550;
+  white-space:nowrap;
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+}
+.capsuleMark {
+  display:grid;
+  place-items:center;
+  width:var(--key);
+  height:var(--key);
+  border-radius:50%;
+  color:var(--coal);
+  background:white;
+  box-shadow:0 1px 5px #1112;
+}
+.capsuleMark svg {width:64%;height:auto}
+.islandCapsule > .symbol {opacity:.72;margin-left:3px}
+.folio .island[data-compact] {pointer-events:none}
+.folio .island[data-compact]::before {
+  inset-inline:calc(50% - var(--capsule-half, 90px));
+}
+.island[data-compact] .islandCapsule {
+  visibility:visible;
+  opacity:1;
+  pointer-events:auto;
+}
+.island[data-compact] > :is(.emblem,.islandLinks,.islandToggle,.navBrief) {
+  pointer-events:none;
+  visibility:hidden;
+  opacity:0;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .folio .island.docked::before {
+    transition:inset-inline .42s var(--settle),opacity .26s,background-color .32s,box-shadow .32s;
+  }
+  .islandCapsule {transition:opacity .12s,visibility 0s .12s}
+  .island[data-compact] .islandCapsule {transition:opacity .18s .13s,visibility 0s}
+  .folio .island.docked > :is(.emblem,.navBrief,.islandToggle) {
+    transition:opacity .2s .12s,background-color .25s,scale .48s var(--settle);
+  }
+  .folio .island[data-compact] > :is(.emblem,.navBrief,.islandToggle) {
+    transition:opacity .1s,visibility 0s .1s;
+  }
+}
+@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+  .folio .island.docked .islandLinks {transition:opacity .2s .12s}
+  .folio .island[data-compact] .islandLinks {transition:opacity .1s,visibility 0s .1s}
+}
+.islandLinks {
+  position: relative;
+  isolation: isolate;
+}
+.islandLinks > .navLens {
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  opacity: 0;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border-radius: 999px;
+  height: 100%;
+  background: linear-gradient(150deg, #ffffff35, #ffffff19 55%, #ffffff24);
+  box-shadow:
+    inset 0 1px 1px #ffffff42,
+    inset 0 -1px 1px #ffffff17,
+    0 1px 6px #0001;
+}
+.folio .island :is(.emblem, .navBrief, .islandToggle, .islandLinks) {
+  transition:
+    scale 0.48s var(--settle),
+    background-color 0.25s, color 0.25s;
+}
+@media (min-width: 761px) {
+  .islandLinks > a:hover,
+  .islandLinks > button:hover {
+    background: none;
+  }
+  .islandLinks > [aria-current] {
+    color: white;
+  }
+}
+@media (max-width: 760px) {
+  .islandLinks > .navLens {
+    display: none;
+  }
+  .islandLinks > [aria-current] {
+    background: #fff2;
+  }
+  .folio .island .islandLinks {
+    display: grid;
+    grid-template-columns: 1fr;
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform-origin: 94% 0;
+    transform: translateY(-12px) scale(0.8, 0.65);
+    border-radius: 21px;
+    background: #212226ed;
+    box-shadow:
+      var(--glint),
+      0 20px 50px #16192229;
+    transition:
+      transform 0.26s ease-in,
+      opacity 0.2s,
+      visibility 0s 0.27s;
+  }
+  .folio .island[data-open] .islandLinks {
+    transform: none;
+    transition:
+      transform 0.52s var(--settle),
+      opacity 0.24s,
+      visibility 0s;
+  }
+  .islandToggle svg {transition:rotate .3s var(--settle)}
+  .islandToggle[aria-expanded=true] svg {rotate:180deg}
+  .island[data-open] .islandLinks > :is(button, a) {
+    animation: unfoldItem 0.4s var(--move) backwards;
+  }
+  .islandLinks > :nth-child(2) {
+    animation-delay: 0.025s !important;
+  }
+  .islandLinks > :nth-child(3) {
+    animation-delay: 0.05s !important;
+  }
+  .islandLinks > :nth-child(4) {
+    animation-delay: 0.075s !important;
+  }
+  .islandLinks > :nth-child(5) {
+    animation-delay: 0.1s !important;
+  }
+  .islandLinks > :nth-child(6) {
+    animation-delay: 0.125s !important;
+  }
+  .islandLinks > :nth-child(7) {
+    animation-delay: 0.15s !important;
+  }
+  .islandLinks > :nth-child(8) {
+    animation-delay: 0.175s !important;
+  }
+}
+@keyframes unfoldItem {
+  from {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+.caseIndex {
+  position: relative;
+}
+.rolling {
+  display: inline-flex;
+  white-space: pre;
+}
+.rolling > span {
+  overflow: hidden;
+  overflow: clip;
+  display: block;
+  padding: 0.055em 0.07em;
+  margin: -0.055em -0.07em;
+}
+.rolling > span > span {
+  display: block;
+  position: relative;
+}
+.rolling > span > span::before {
+  content: attr(data-was);
+  position: absolute;
+  inset: 0;
+  transform: translateY(var(--from, -100%));
+}
+.rolling > span > span:not([style*='transform'])::before {
+  content: none;
+}
+.assistant :is(.unitTabs, .modeSwitch) {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.assistant :is(.unitTabs, .modeSwitch) i {
+  background: linear-gradient(155deg, #fff, #fffffff0);
+  box-shadow:
+    inset 0 1px 2px #fff,
+    inset 0 -1px 1px #b1b2b622,
+    0 2px 6px #24283119,
+    0 0 1px #26283544;
+  transition:
+    transform 0.54s var(--settle),
+    scale 0.4s var(--settle),
+    box-shadow 0.35s;
+}
+.assistant :is(.unitTabs, .modeSwitch):has(button:active) i {
+  scale: 1.05 1.09;
+}
+.assistant :is(.unitTabs, .modeSwitch)[data-sliding] i {
+  transition:
+    scale 0.16s,
+    box-shadow 0.2s;
+  scale: 1.07 1.12;
+  box-shadow:
+    inset 0 1px 2px #fff,
+    0 4px 12px #24273426,
+    0 0 1px #3334;
+}
+.assistant :is(.unitTabs, .modeSwitch)[data-sliding] button {
+  cursor: grabbing;
+  transform: none;
+}
+.assistant .meter i {
+  overflow: hidden;
+}
+.assistant .meter i.complete {
+  background: #ffffff26;
+}
+.assistant .meter i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #dce5f4;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.43s var(--move);
+}
+.assistant .meter i.complete::before {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size:allow-keywords) and selector(details::details-content) {
+    .folio details::details-content {
+      interpolate-size:allow-keywords;
+      block-size:0;
+      overflow:clip;
+      overflow-clip-margin:4px;
+      transition:block-size var(--disclose),content-visibility var(--disclose-time) allow-discrete;
+    }
+    .folio details[open]::details-content {block-size:auto}
+  }
+
+  /* Press the surface of an action, but keep long labels and rows still. */
+  .folio main :is(.act,.heroActions > *,.product,.briefSubmit,.switches button,.counter button,.quickToggle,.quickDock a),
+  .folio .island :is(.emblem,.navBrief,.islandToggle),
+  .folio :is(.footBase button,.cookie-banner button,.sheetClose) {
+    transition:scale var(--release),background-color var(--fade),color var(--fade),opacity var(--fade);
+  }
+  .folio main :is(.act,.heroActions > *,.product,.briefSubmit,.switches button,.counter button,.quickToggle,.quickDock a):is(:active,[data-pressed]),
+  .folio .island :is(.emblem,.navBrief,.islandToggle):is(:active,[data-pressed]),
+  .folio :is(.footBase button,.cookie-banner button,.sheetClose):is(:active,[data-pressed]) {
+    scale:.965;
+    transition:scale var(--press);
+  }
+  .folio main :is(.questionTile,.materialIndex button,.platformIndex button,.certificatesLink,.choiceTrigger):is(:active,[data-pressed]),
+  .folio main :is(.serviceIndex,.caseIndex,.officeChoices,.channelSwitch,.cabOption) button:is(:active,[data-pressed]) {
+    scale:1;
+  }
+  .folio :is(.questionTile,.certificatesLink,.platformIndex button,.footGroup button,summary) .symbol,
+  .folio .materialIndex .fileToggle {
+    transition:scale var(--release),background-color var(--fade),color var(--fade);
+  }
+  .folio :is(.questionTile,.certificatesLink,.platformIndex button,.footGroup button,summary):is(:active,[data-pressed]) .symbol,
+  .folio .materialIndex button:is(:active,[data-pressed]) .fileToggle {
+    scale:.88;
+    transition:scale var(--press);
+  }
+
+  /* Only the selected segment moves. Its text stays on the baseline. */
+  .serviceSelection,.caseIndex::before,.officeChoices::before,.channelSwitch::before,.cabOption>div::before {
+    transition:translate var(--slide),scale var(--release);
+  }
+  .serviceIndex:has(button:is(:active,[data-pressed])) .serviceSelection,
+  :is(.caseIndex,.officeChoices,.channelSwitch,.cabOption>div):has(button:is(:active,[data-pressed]))::before {
+    scale:.975 .93;
+    transition:translate var(--slide),scale var(--press);
+  }
+  .folio main :is(.serviceIndex,.caseIndex,.officeChoices,.channelSwitch,.cabOption) button {
+    transition:color var(--fade),background-color var(--fade);
+  }
+  .folio .emblem svg {
+    transition:
+      transform 0.5s var(--settle),
+      scale 0.48s var(--settle);
+  }
+  .assistant .panelBack {
+    animation: backAppear 0.42s var(--settle) both;
+  }
+  .assistant .composer {
+    animation: composeIn 0.52s var(--settle) both;
+  }
+  .geoCard {
+    animation-timing-function: var(--settle);
+    transition-timing-function: var(--settle);
+  }
+}
+@keyframes backAppear {
+  from {
+    opacity: 0;
+    translate: 9px 0;
+    scale: 0.82;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes composeIn {
+  from {
+    opacity: 0.2;
+    translate: 0 15px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .islandToggle svg,
+  .folio .island::before,
+  .assistant .meter i::before,
+  .folio .island .islandLinks,
+  dialog::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Motion tracks do not share the transforms used for drag and paging. */
+.profiles,
+.catalogPhotos,
+.stepText,
+.stampItem {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .act,
+  .sceneAction,
+  .switches button,
+  .inkAction {
+    position: relative;
+  }
+  :is(
+    .act,
+    .heroActions > *,
+
+    .sceneAction,
+    .stamp,
+    .sectorCaption,
+    .inkAction,
+    .switches button
+  )::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      ellipse 85px 65px at var(--lx, 50%) var(--ly, 50%),
+      #fff3,
+      transparent 100%
+    );
+    box-shadow:
+      inset 0 1px 1px #fff3,
+      inset 0 0 0 1px #fff2;
+    transition: opacity 0.34s;
+  }
+  .heroActions a::after,
+  .closing .act::after,
+  .sceneAction::after {
+    background: radial-gradient(
+      ellipse 70px 58px at var(--lx, 50%) var(--ly, 50%),
+      #b1b8c344,
+      transparent
+    );
+  }
+  .folio [data-light]::after {
+    opacity: 1;
+    transition-duration: 0.12s;
+  }
+  .heroActions a svg {
+    transition: translate 0.44s var(--settle);
+  }
+  .heroActions a:hover svg {
+    translate: 10% -10%;
+  }
+  .heroActions .viewCases:hover {
+    background-color: #66666b70;
+  }
+  .sectorCard:is(:active,[data-pressed]) .sectorTile {
+    transform: scale(0.96);
+    transition-duration: var(--press-time);
+  }
+  .sectorDeck[data-drag] .sectorTile {
+    transform: scale(0.96);
+  }
+  .sceneAction,
+  .sectorTile {
+    transition-timing-function: var(--settle);
+  }
+  .teamFilm:is(:active,[data-pressed]) .sceneAction {
+    scale: 0.96;
+    transition-duration: var(--press-time);
+  }
+  .profileText h3,
+  .profileText p,
+  .portraitLink,
+  .stageIntro,
+  .stepResult {
+    transform-origin: left center;
+  }
+  .feature {
+    transform-origin: center top;
+  }
+}

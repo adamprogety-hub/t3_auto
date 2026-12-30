@@ -1,0 +1,7 @@
+/* Size each composition to its content. Reserve space for the dock when
+   limiting the height of a photo or illustration, without clipping text. */
+@media (min-width:901px) {
+  .folio main > .mast {
+    --screen: max(450px,calc(100svh - 2 * var(--rim)));
+  }
+}

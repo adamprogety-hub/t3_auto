@@ -1,6 +1,5 @@
 "use client";
 
-import { Globe } from "lucide-react";
 import { useLanguage } from "@/lib/translator";
 
 interface LanguageToggleProps {
@@ -31,11 +30,6 @@ export function LanguageToggle({ variant = "default" }: LanguageToggleProps) {
           : "border-divider/70 bg-white/90 text-graphite hover:border-graphite hover:bg-white shadow-2xs"
       }`}
     >
-      <Globe
-        className={`w-3.5 h-3.5 shrink-0 transition-colors duration-300 ${
-          isCapsule ? "text-[#E66826]" : isGhost ? "text-graphite/60 group-hover:text-graphite" : isEnglish ? "text-[#E66826]" : "text-graphite/70"
-        }`}
-      />
       <span className="font-mono text-[11px] sm:text-[12px] font-bold tracking-wider">
         {isEnglish ? "RU" : "EN"}
       </span>

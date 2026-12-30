@@ -1,0 +1,44 @@
+/* Partnership form and photo share one surface. */
+.partnerIntro {
+  margin-block: clamp(12px,1.3vw,22px) var(--title-gap);
+  max-width: 62ch;
+  font-size: var(--lead-size);
+  letter-spacing: -.02em;
+  line-height: 1.4;
+  color: #565961;
+  text-wrap: balance;
+}
+.partnerPanel {
+  --frame: clamp(10px,1vw,18px);
+  display: grid;
+  grid-template-columns: minmax(0,1.18fr) minmax(0,1fr);
+  border-radius: var(--section-radius);
+  background: white;
+  padding: var(--frame);
+  box-shadow: var(--card-shadow);
+}
+.partnerPanel .resourcePhoto {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0;
+  border-radius: calc(var(--section-radius) - var(--frame) + 2px);
+}
+.partnerPanel img {object-position: center top}
+.partnerPanel .resourceBody {
+  grid-area: 1 / 1;
+  padding-inline: var(--form-pad) calc(var(--form-pad) + var(--frame));
+}
+@media (max-width: 1210px) {
+  .partnerPanel {grid-template-columns: minmax(0,1.36fr) minmax(0,1fr)}
+}
+@media (max-width: 1120px) {
+  .partnerPanel {display: flex; flex-direction: column}
+  .partnerPanel .resourcePhoto {aspect-ratio: 2.75}
+  .partnerPanel .resourceBody {padding: calc(var(--form-pad) + 4px) var(--form-pad) var(--form-pad)}
+}
+@media (max-width: 630px) {
+  .partnerPanel {--frame: 8px}
+  .partnerPanel .resourcePhoto {aspect-ratio: 2.15}
+  .partnerPanel .resourceBody {padding: 22px 10px 10px}
+  .partnerIntro {text-wrap: pretty}
+}

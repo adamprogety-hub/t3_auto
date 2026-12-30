@@ -1,6 +1,5 @@
 "use client";
 
-import { Palette } from "lucide-react";
 import { useTheme, THEMES } from "@/lib/theme";
 import { useLanguage } from "@/lib/translator";
 
@@ -43,24 +42,7 @@ export function ThemeToggle({
           : "border-divider/70 bg-white/90 text-graphite hover:border-graphite hover:bg-white shadow-2xs"
       }`}
     >
-      <Palette
-        className={`w-3.5 h-3.5 shrink-0 transition-colors duration-300 ${
-          variant === "capsule"
-            ? "text-white/80"
-            : "text-pewter group-hover:text-graphite"
-        }`}
-      />
-
-      {/* 3 mini color dots representing active theme */}
-      <span className="flex items-center gap-0.5 shrink-0">
-        {activeTheme.colors.map((c, i) => (
-          <span
-            key={i}
-            className="w-1.5 h-1.5 rounded-full border border-black/10 transition-colors duration-300"
-            style={{ backgroundColor: c }}
-          />
-        ))}
-      </span>
+      {isEnglish ? "Theme" : "Тема"}
     </button>
   );
 }

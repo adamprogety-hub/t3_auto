@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, X, BookOpen, Loader2 } from "lucide-react";
-import { openCasesModal } from "@/components/modals/header-modals";
+import { BookOpen, Loader2 } from "lucide-react";
+import { openSection } from "../folio/InlineView";
 
 export interface ProjectItem {
   id: string;
@@ -440,8 +440,8 @@ function LiveTile({ project, tileIndex, activeMobileId, onOpenLightbox }: LiveTi
 export function Projects() {
   const [activeMobileId, setActiveMobileId] = useState<string | null>(null);
 
-  const openLightbox = (project: ProjectItem, photoIndex: number) => {
-    openCasesModal(project.id, photoIndex);
+  const openLightbox = (project: ProjectItem) => {
+    openSection("about", project.id);
   };
 
   // Single-card mobile auto-hover coordinator

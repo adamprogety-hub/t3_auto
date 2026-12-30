@@ -1,7 +1,3 @@
 "use client";
 
-export { openPrivacyModal } from "@/components/modals/header-modals";
-
-export function PrivacyModal() {
-  return null;
-}
+export { PrivacyModal, openPrivacyModal } from '../modals/header-modals'

@@ -1,0 +1,198 @@
+/* Cookie notice and document reader share a frosted rim and a graphite shield. */
+.cookie-banner, .folioSheet.privacy {
+  --privacy-edge: inset 0 1px 1px white, inset 0 0 0 1px #ffffff90;
+  --privacy-shadow: 0 2px 6px #10192a0a, 0 14px 44px #10192a23;
+  color: var(--coal);
+  background: linear-gradient(145deg, #ffffff94, #f8faff30 70%), #e7ebf1d9;
+  -webkit-backdrop-filter: blur(32px) saturate(155%);
+  backdrop-filter: blur(32px) saturate(155%);
+  box-shadow: var(--privacy-edge), var(--privacy-shadow);
+  letter-spacing: -.02em;
+}
+.cookie-banner button, .privacy .sheetClose {
+  transition: background-color .22s, box-shadow .22s, scale var(--release);
+}
+.cookie-banner {
+  position: fixed;
+  z-index: 50;
+  bottom:clamp(24px, 3.14vw, 72px);
+  inset-inline-start:clamp(24px, 3.14vw, 72px);
+  width: 410px;
+  max-width: calc(100vw - 32px);
+  padding: 14px;
+  border-radius: 35px;
+}
+.cookieIntro {display:flex; align-items:center; gap:11px; padding-left:4px}
+.cookieIntro p {font-size:14px; line-height:1.38; font-weight:480; text-wrap:pretty}
+.cookiePolicy {color:#454b55; text-decoration:underline; text-underline-offset:3px; text-decoration-color:#616b7e88}
+.cookiePolicy:hover {color:#080a0d; text-decoration-color:currentColor}
+.cookieDismiss, .sheetClose {
+  display:grid; place-items:center; border-radius:50%; flex:none;
+  width:44px; height:44px;
+}
+.cookieDismiss {margin-right:-4px; background:radial-gradient(circle,#17202d0d 49%,transparent 51%)}
+.cookieDismiss svg, .sheetClose svg {width:18px; height:18px}
+.cookieChoices {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px}
+.cookieChoices button {
+  min-height:44px; border-radius:50px; font-size:14px; font-weight:555;
+  box-shadow:var(--privacy-edge),0 1px 4px #0e172411; background:#ffffffcf;
+}
+.cookieChoices button:last-child {
+  color:white; background:linear-gradient(160deg,#ffffff15,transparent 70%),#17181b;
+  box-shadow:var(--glint),0 2px 6px #0e17241c;
+}
+@media (hover:hover) {
+  .cookieDismiss:hover {background-color:#ffffff8a}
+  .cookieChoices button:first-child:hover {background:white}
+  .cookieChoices button:last-child:hover {background-color:#31343a}
+}
+.folio:has(.island[data-open]) .cookie-banner {visibility:hidden}
+@media (min-width:761px) and (max-width:1020px) and (aspect-ratio>11/10) {
+  .cookie-banner {inset-inline-start:16px; width:336px; bottom:16px; padding:12px}
+  .cookieIntro p {font-size:13px}
+}
+@media (min-width:761px) and (max-width:1020px) and (max-height:575px) {
+  .cookie-banner {padding:8px 10px;bottom:10px;border-radius:26px}
+  .cookieIntro p {font-size:12px}
+  .cookieChoices {margin-top:2px}
+  .cookieChoices button {font-size:12px}
+}
+@media (max-width:760px), (max-aspect-ratio:11/10) {
+  .cookie-banner {
+    width:min(calc(100vw - 40px),374px); inset-inline:0; margin-inline:auto;
+    bottom:max(14px,env(safe-area-inset-bottom)); padding:12px; border-radius:34px;
+  }
+  .cookieIntro {gap:8px; padding-left:2px}
+  .cookieIntro p {font-size:13px}
+  .cookieChoices {margin-top:8px}
+  .cookieChoices button {font-size:13px}
+  .folio .stamp {transition:bottom .46s var(--move)}
+  .folio:has(.cookie-banner) {
+    --notice-room:calc(var(--cookie-height,130px) + max(14px,env(safe-area-inset-bottom)));
+  }
+  .folio:has(.cookie-banner) .stamp {bottom:var(--notice-room); background-color:#202124d9}
+  .folio:has(.cookie-banner) .glassMark {max-width:65%}
+}
+@media (max-width:374px) {
+  .cookie-banner {width:calc(100vw - 32px);padding:8px 10px; border-radius:30px}
+  .cookieIntro {gap:3px;padding-left:0}
+  .cookieIntro p {font-size:12px}
+  .cookieChoices {margin-top:5px}
+  .cookieChoices button {font-size:12px}
+}
+
+/* A short viewport has room for a single row alongside the service picker. */
+@media (min-width:1021px) and (max-height:720px),
+       (min-width:1021px) and (min-aspect-ratio:19/10),
+       (max-width:760px) and (min-width:540px) and (max-height:510px) {
+  .cookie-banner {
+    display:flex; align-items:center; gap:9px; width:min(600px,calc(100vw - 32px));
+    padding:9px 10px 9px 18px; border-radius:28px; bottom:max(min(3.14vw,5.4svh),env(safe-area-inset-bottom));
+  }
+  .cookieIntro {display:contents}
+  .cookieIntro p {font-size:13px}
+  .cookieDismiss {order:1}
+  .cookieChoices {flex:none; margin:0; gap:5px}
+  .cookieChoices button {font-size:13px; padding-inline:12px}
+}
+@media (min-width:1021px) and (max-height:510px) {
+  .cookie-banner {bottom:12px;inset-inline-start:14px;width:550px}
+}
+@media (min-width:540px) and (max-width:760px) and (max-height:510px) {
+  .folio:has(.cookie-banner) .stamp {bottom:auto}
+  .cookie-banner {bottom:max(8px,env(safe-area-inset-bottom)); gap:5px; padding:7px 8px 7px 14px}
+  .cookieChoices button {font-size:12px; padding-inline:8px}
+  .cookieIntro p {font-size:12px}
+}
+@media (min-width:761px) and (max-width:1020px) and (max-height:410px) {
+  .cookie-banner {width:min(398px,52vw);bottom:6px;inset-inline-start:10px;padding-block:5px}
+  .cookieIntro {min-height:35px}
+  .cookieDismiss {margin-block:-5px}
+}
+
+/* Keep the close button outside the independently scrollable reading area. */
+html:has(.folioSheet[open]) {overflow:hidden}
+.folioSheet.privacy {
+  --reader-pad:clamp(16px,3vw,30px);
+  width:min(660px,94vw); max-width:none; max-height:92dvh;
+  border:0; border-radius:34px; padding:0; margin:auto;
+  color:var(--coal); overflow:hidden; overscroll-behavior:contain;
+  background:linear-gradient(145deg,#fff,#f4f6faee 44%,#e9edf4f2);
+  box-shadow:var(--privacy-edge),0 6px 18px #141a2914,0 30px 100px #10172935;
+}
+.folioSheet::backdrop {
+  background:#10152255; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+}
+.sheetInside {display:flex; flex-direction:column; max-height:inherit}
+.sheetBar {
+  display:flex; align-items:center; gap:14px; padding:26px var(--reader-pad) 18px;
+}
+.sheetBar h2 {font-size:27px; letter-spacing:-.043em; font-weight:600; line-height:1.1; text-wrap:balance}
+.sheetClose {
+  color:#292c32; background:#e6e9ef; box-shadow:var(--privacy-edge);
+  align-self:flex-start; margin:-6px -8px 0 auto;
+}
+.privacy .sheetClose {width:auto;padding-inline:14px;border-radius:24px;font-size:13px;font-weight:530}
+.sheetClose:hover {background:white; box-shadow:0 2px 8px #0e172419}
+.sheetBody {
+  position:relative; overflow-y:auto; overscroll-behavior:contain; overflow-wrap:anywhere;
+  padding:0 var(--reader-pad) var(--reader-pad);
+  scrollbar-width:thin; scrollbar-color:#a1a7b280 transparent;
+}
+.sheetBody:focus-visible {outline:2px solid #87909c; outline-offset:-3px}
+.policyIntro {font-size:15px; line-height:1.48; margin:0 0 22px; color:#525761}
+.privacyCopy details {background:#ffffffed; padding-inline:18px}
+.privacyCopy details:first-of-type {border-radius:20px 20px 0 0}
+.privacyCopy details:last-of-type {border-radius:0 0 20px 20px}
+.privacyCopy details + details summary {border-top:1px solid #13182816}
+.privacyCopy summary {
+  display:flex; align-items:center; gap:13px; min-height:64px; padding-block:14px;
+  cursor:pointer; font-size:16px; font-weight:550; letter-spacing:-.025em; line-height:1.25;
+  list-style:none; transition:color .25s; outline-offset:-2px;
+}
+.privacyCopy summary::-webkit-details-marker {display:none}
+.privacyCopy summary svg {width:22px; height:22px; flex:none; color:#363c46}
+.privacyCopy summary svg:last-child {
+  margin-left:auto; width:18px; height:18px; color:#70747e;
+  transition:transform .32s var(--settle),color .25s;
+}
+.privacyCopy summary:hover svg:last-child {color:#15161a}
+.privacyCopy details[open] summary svg:last-child {transform:rotate(180deg); color:var(--coal)}
+.policyText {
+  display:grid; gap:14px; padding:0 5px 22px 0;
+  color:#464c55; font-size:15px; line-height:1.53; letter-spacing:-.012em;
+}
+.policyText strong, .dataTypes span {font-weight:585; color:var(--coal)}
+.policyText a {font-weight:540; text-decoration:underline; text-underline-offset:3px}
+.operatorData {display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; font-variant-numeric:tabular-nums}
+.ndaCopy strong,.dataTypes span {display:block; margin-bottom:3px}
+.dataTypes {display:grid; gap:14px}
+@media(max-width:620px) {
+  .folioSheet.privacy {
+    width:calc(100% - 16px); max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin-bottom:max(8px,env(safe-area-inset-bottom)); border-radius:27px;
+  }
+  .sheetBar {gap:9px; padding:20px 16px 14px}
+  .sheetBar h2 {font-size:clamp(18px,4.9vw,24px)}
+  .sheetClose {margin-right:-4px}
+  .policyIntro {font-size:14px; margin-bottom:16px}
+  .privacyCopy details {padding-inline:13px}
+  .privacyCopy summary {font-size:15px; gap:10px; min-height:58px}
+  .privacyCopy summary svg {width:20px; height:20px}
+  .policyText {padding-inline:0}
+}
+@media(max-width:360px) {
+}
+@media(max-height:500px) {
+  .sheetBar {padding-block:14px; align-items:center}
+  .sheetBar h2 {font-size:19px}
+  .sheetClose {margin-block:0}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .folioSheet[open] {animation:openSheet .38s var(--settle)}
+  .folioSheet[open]::backdrop {animation:veil .26s ease}
+  .privacyCopy details[open] .policyText {animation:detailFade var(--disclose)}
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.cookie-banner,.privacy) * {transition:none!important}
+}

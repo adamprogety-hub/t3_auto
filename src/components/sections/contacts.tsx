@@ -1,281 +1,206 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Phone, Mail, MapPin, Paperclip, X, Check } from "lucide-react";
-import { TelegramIcon, MailFilledIcon, PhoneFilledIcon } from "@/components/ui/brand-icons";
-import { openPrivacyModal } from "@/components/ui/privacy-modal";
+import { useEffect, useRef, useState } from "react";
+import { Consent, DraftPreview, Field, buildDraft, replyError, ReplyField, Submit } from "../folio/Inquiry";
+import { ChoiceMenu } from "../folio/ChoiceMenu";
+import { Icon } from "../folio/Ui";
+import { InlineView, useInlineView } from "../folio/InlineView";
+import { Requisites } from "../folio/CompanyDetails";
+import { offices, type OfficeSelection } from "../folio/offices";
 
-export function Contacts() {
-  const [attachedFile, setAttachedFile] = useState<File | null>(null);
-  const [isAgreed, setIsAgreed] = useState(true);
+import { channels } from "../folio/channels";
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setAttachedFile(e.target.files[0]);
+const sectorItems = [
+  { label: "Выберите отрасль", value: "" },
+  { label: "Нефтехимия и нефтегаз", value: "Нефтехимия и нефтегаз (РСУ / ПАЗ)" },
+  { label: "Металлургия и добыча", value: "Металлургия и добыча полезных ископаемых" },
+  { label: "Инфраструктура и КИИ", value: "Инфраструктура и КИИ (аэропорты, энергетика)" },
+  { label: "Машиностроение и автопром", value: "Машиностроение и автопром (СТЗ, РТК)" },
+  { label: "Газораспределение", value: "Газораспределение и телемеханика (ШГРП, ЗОКИИ)" },
+  { label: "Пищевая промышленность", value: "Пищевая промышленность (ректификация, линии)" },
+  { label: "Другой объект", value: "Другой промышленный объект" },
+]
+
+const stageItems = [
+  { label: "Выберите стадию", value: "" },
+  { label: "Тендер или смета", value: "Тендер или оценка сметы" },
+  { label: "Проектирование", value: "Проектирование (разделы АТХ, АСУТП, ПАЗ)" },
+  { label: "Сборка по проекту", value: "Сборка шкафов управления по готовому проекту" },
+  { label: "Импортозамещение / ретрофит", value: "Срочное импортозамещение / ретрофит" },
+  { label: "Пусконаладка и шефмонтаж", value: "Пусконаладочные работы (ПНР) и шефмонтаж" },
+  { label: "Внедрение SCADA / MES", value: "Внедрение SCADA / MES («КАСКАД Цифра»)" },
+]
+
+const contactLinks = [
+  { href: channels.phone, label: "+7 (960) 821-81-70" },
+  { href: "tel:+79951317090", label: "+7 (995) 131-70-90" },
+  { href: channels.email, label: "aleksey.ivanov@t3-auto.com" },
+  { href: channels.telegram, label: "@t3_auto" },
+] as const
+
+function ContactLines() {
+  const [notice, setNotice] = useState<{ href: string; success: boolean } | null>(null)
+  const links = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!notice) return
+    const id = window.setTimeout(() => setNotice(null), notice.success ? 1800 : 5000)
+    return () => window.clearTimeout(id)
+  }, [notice])
+
+  async function copy(href: string) {
+    try {
+      await navigator.clipboard.writeText(href.replace(/^(tel|mailto):/, ""))
+      setNotice({ href, success: true })
+    } catch {
+      const field = links.current?.querySelector<HTMLSpanElement>('a[href="' + href + '"] span')
+      if (field) window.getSelection()?.selectAllChildren(field)
+      setNotice({ href, success: false })
     }
-  };
+  }
 
   return (
-    <section id="contacts" className="py-20 md:py-28 bg-surface-warm">
-      <div className="mx-auto w-full max-w-[1440px] px-6 md:px-12 lg:px-20">
-        {/* Header */}
-        <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-graphite text-[clamp(1.6rem,2.6vw,2.4rem)] font-bold leading-[1.12] tracking-tight">
-            Обсудить проект или{"\u00A0"}отправить ТЗ
-          </h2>
+    <div className="contactLines" ref={links}>
+      {contactLinks.map(({ href, label }) => (
+        <div className="contactLine" key={href}>
+          <a href={href} {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}>
+            {href === channels.telegram && <small>Telegram</small>}<span>{label}</span>
+          </a>
+          <button type="button" className="copyContact" aria-label={'Скопировать ' + label}
+            title={'Скопировать ' + label} data-copied={(notice?.href === href && notice.success) || undefined}
+            onClick={() => copy(href)}>
+            {notice?.href === href && notice.success ? 'Готово' : 'Копировать'}
+          </button>
         </div>
+      ))}
+      <span role="status" className={notice && !notice.success ? 'copyHint' : 'sr-only'}>
+        {notice && (notice.success ? "Скопировано" : "Скопируйте контакт вручную через меню ссылки")}
+      </span>
+    </div>
+  )
+}
 
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-[440px_1fr] gap-8 lg:gap-12 items-stretch">
-          {/* Left — company info card (aligned with form) */}
-          <div className="flex flex-col h-full">
-            <div className="rounded-[14px] bg-white p-6 md:p-8 shadow-[0_12px_36px_-6px_rgba(19,18,16,0.06),0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between h-full space-y-6">
-              <div>
-                <span className="text-pewter text-[11px] font-mono uppercase tracking-wider block">
-                  Дирекция филиала Волга
-                </span>
-                <div className="text-graphite text-base font-bold mt-1">
-                  Иванов Алексей Николаевич
-                </div>
-                <div className="mt-3 space-y-1">
-                  <a
-                    href="tel:+79608218170"
-                    className="text-graphite text-lg font-bold hover:text-[#E66826] transition-colors block"
-                  >
-                    +7 (960) 821-81-70
-                  </a>
-                  <a
-                    href="tel:+79951317090"
-                    className="text-iron text-sm font-semibold hover:text-[#E66826] transition-colors block"
-                  >
-                    +7 (995) 131-70-90
-                  </a>
-                </div>
-                <span className="text-pewter text-[12px] block mt-1">
-                  Пн–Пт, 9:00–18:00 МСК
-                </span>
+function ContactCard({ show, expanded, officeIndex: office, selectOffice: setOffice }: OfficeSelection & { show: () => void; expanded: boolean }) {
+  return (
+    <div className="contactSide">
+      <div className="representative">
+        <h3>Алексей Иванов</h3>
+        <span>Дирекция филиала «Волга»</span>
+        <span>Пн–Пт, 9:00–18:00 МСК</span>
+      </div>
+      <ContactLines />
+      <div className="officeChoices" role="group" aria-label="Офисы Т3">
+        {offices.map(({ title: city }, index) => (
+          <button key={city} type="button" aria-pressed={office === index} onClick={() => setOffice(index)}>{city}</button>
+        ))}
+      </div>
+      <div className="branchInfo">
+        <p aria-live="polite"><span key={office}>{offices[office].address}</span></p>
+        <button type="button" onClick={show} aria-expanded={expanded} aria-controls="contacts-details">Реквизиты<Icon name="plus" size={17} /></button>
+      </div>
+    </div>
+  )
+}
 
-                <div className="mt-4 pt-4 flex items-center gap-3">
-                  <a
-                    href="https://t.me/t3_auto"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3.5 py-2 bg-surface text-graphite text-[12px] font-medium rounded-[6px] hover:bg-graphite hover:text-white transition-colors group"
-                  >
-                    <TelegramIcon className="w-3.5 h-3.5 text-graphite group-hover:text-white transition-colors" />
-                    <span>Telegram-диалог</span>
-                  </a>
-                </div>
+export function Contacts({ service, clearService, ...selection }: OfficeSelection & { service: string; clearService: () => void }) {
+  const [records, show] = useInlineView<boolean>('contacts')
+  const [draft, setDraft] = useState<ReturnType<typeof buildDraft> | null>(null)
+  const [fileName, setFileName] = useState('')
+  const [isAgreed, setIsAgreed] = useState(true)
+  const [replyHint, setReplyHint] = useState('')
+
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setFileName(event.target.files?.[0]?.name ?? '')
+  }
+
+  function prepareEmail(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!isAgreed || draft) return
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const field = (name: string) => String(data.get('contact-' + name) ?? '').trim()
+    const reply = field('reply')
+    const error = replyError(reply)
+    setReplyHint(error)
+    if (error) {
+      form.querySelector<HTMLInputElement>('#contact-reply')?.focus()
+      return
+    }
+    const message = field('message')
+    setDraft(buildDraft('Расчёт проекта АСУ ТП', [
+      'Здравствуйте!\n',
+      message || 'Хочу обсудить проект автоматизации.',
+      service && 'Тема: ' + service,
+      field('sector') && 'Отрасль: ' + field('sector'),
+      field('stage') && 'Стадия: ' + field('stage'),
+      fileName ? 'Файл: ' + fileName : '',
+      field('name'),
+      'Контакт для ответа: ' + reply,
+    ]))
+  }
+
+  return (
+    <section id="contacts" className="contactSpread spread" aria-labelledby="contacts-title">
+      <h2 id="contacts-title">Обсудить проект</h2>
+      <div className="contactPanel">
+        <ContactCard {...selection} expanded={!!records} show={() => show(records ? null : true)} />
+        <form id="project-brief" tabIndex={-1} className="inquiry resourceBody draftForm" onSubmit={prepareEmail}
+          aria-label="Заявка на обсуждение проекта" noValidate
+          onFocus={event => { if (event.target === event.currentTarget) setDraft(null) }}>
+          <div className="draftFields" inert={!!draft}>
+            {service && (
+              <div className="selectedService">
+                <span>{service}</span>
+                <button type="button" onClick={clearService} aria-label="Убрать выбранную тему">Убрать</button>
               </div>
-
-              <div className="pt-6">
-                <span className="text-pewter text-[11px] font-mono uppercase tracking-wider block">
-                  Почта для проектной документации
-                </span>
-                <a
-                  href="mailto:aleksey.ivanov@t3-auto.com"
-                  className="mt-2 text-graphite text-base font-bold hover:text-iron transition-colors block font-mono"
-                >
-                  aleksey.ivanov@t3-auto.com
-                </a>
-                <span className="text-pewter text-[12px] block mt-0.5">
-                  Для ТЗ, P&ID схем, опросных листов и смет
-                </span>
+            )}
+            <div className="fieldGroup">
+              <div className="fieldPair">
+                <Field title="Ваше имя">
+                  <input id="contact-name" name="contact-name" autoComplete="name" placeholder="Например, Анна" />
+                </Field>
+                <ReplyField id="contact-reply" hint={replyHint} setHint={setReplyHint} />
               </div>
-
-              <div className="pt-6 space-y-3">
-                <span className="text-pewter text-[11px] font-mono uppercase tracking-wider block">
-                  География и филиалы Т3
-                </span>
-                <div className="text-[13px] space-y-1.5 text-graphite font-medium">
-                  <div>— <strong className="text-graphite font-bold">Центральный офис:</strong> г. Москва, ул. Берзарина, д. 28А, к. 2</div>
-                  <div>— <strong className="text-graphite font-bold">Филиал Волга и производство:</strong> г. Самара, 19 км</div>
-                  <div>— <strong className="text-graphite font-bold">Филиал Урал:</strong> г. Челябинск</div>
+              <Field title="Задача или вопрос">
+                <textarea id="contact-message" name="contact-message" rows={3} placeholder="Кратко опишите задачу" />
+              </Field>
+              <details className="projectOptions">
+                <summary>Детали проекта и файл <Icon name="plus" size={20} /></summary>
+                <div className="fieldPair">
+                  <div className="briefField">
+                    <label htmlFor="contact-sector">Отрасль</label>
+                    <ChoiceMenu name="contact-sector" label="Отрасль" items={sectorItems} />
+                  </div>
+                  <div className="briefField">
+                    <label htmlFor="contact-stage">Стадия проекта</label>
+                    <ChoiceMenu name="contact-stage" label="Стадия проекта" items={stageItems} />
+                  </div>
                 </div>
-                <div className="text-iron text-[12px] mt-2 font-mono">
-                  ООО «Т3 - Автоматизация» · ИНН 9734028824 · ОГРН 1267700304178
+                <div className="fileLine">
+                  {fileName ? (
+                    <button type="button" aria-label={'Убрать файл ' + fileName} onClick={() => setFileName('')}>
+                      <span>{fileName}</span>Убрать
+                    </button>
+                  ) : (
+                    <label>
+                      Указать файл
+                      <input className="sr-only" type="file" onChange={handleFileChange} accept=".pdf,.dwg,.xlsx,.xls,.doc,.docx,.zip,.rar" />
+                    </label>
+                  )}
+                  <small>{fileName ? "Прикрепите этот файл в почтовом приложении." : "В письмо попадёт только имя файла. Прикрепите его в почте."}</small>
                 </div>
-              </div>
+              </details>
+            </div>
+            <div className="resourceActions">
+              <Consent checked={isAgreed} change={setIsAgreed} />
+              <Submit disabled={!isAgreed}>Подготовить письмо</Submit>
             </div>
           </div>
-
-          {/* Right — Form with File Upload */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="p-8 md:p-10 bg-white rounded-[14px] shadow-[0_16px_44px_-6px_rgba(19,18,16,0.06),0_2px_8px_rgba(0,0,0,0.03)] h-full flex flex-col justify-between"
-          >
-            <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-pewter text-[12px] font-medium block">
-                    Ваше имя или должность
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Павел, гл. энергетик"
-                    className="mt-2 w-full h-12 px-4 bg-surface-card border border-divider text-graphite text-[13px] placeholder:text-pewter/50 focus:outline-none focus:border-graphite transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="text-pewter text-[12px] font-medium block">
-                    Телефон или Telegram
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="+7 (900) ... или @username"
-                    className="mt-2 w-full h-12 px-4 bg-surface-card border border-divider text-graphite text-[13px] placeholder:text-pewter/50 focus:outline-none focus:border-graphite transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-pewter text-[12px] font-medium block">
-                    Тип объекта
-                  </label>
-                  <select className="mt-2 w-full h-12 px-4 bg-surface-card border border-divider text-graphite text-[13px] focus:outline-none focus:border-graphite transition-colors appearance-none">
-                    <option value="">Выберите отрасль / объект</option>
-                    <option>Нефтехимия и нефтегаз (РСУ / ПАЗ)</option>
-                    <option>Металлургия и добыча полезных ископаемых</option>
-                    <option>Инфраструктура и КИИ (аэропорты, энергетика)</option>
-                    <option>Машиностроение и автопром (СТЗ, РТК)</option>
-                    <option>Газораспределение и телемеханика (ШГРП, ЗОКИИ)</option>
-                    <option>Пищевая промышленность (ректификация, линии)</option>
-                    <option>Другой промышленный объект</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-pewter text-[12px] font-medium block">
-                    Текущая стадия
-                  </label>
-                  <select className="mt-2 w-full h-12 px-4 bg-surface-card border border-divider text-graphite text-[13px] focus:outline-none focus:border-graphite transition-colors appearance-none">
-                    <option>Стадия тендера / предварительный расчёт сметы</option>
-                    <option>Проектирование (разделы АТХ, АСУТП, ПАЗ)</option>
-                    <option>Сборка шкафов управления по готовому проекту</option>
-                    <option>Срочное импортозамещение / ретрофит</option>
-                    <option>Пусконаладочные работы (ПНР) и шефмонтаж</option>
-                    <option>Внедрение SCADA / MES («КАСКАД Цифра»)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-pewter text-[12px] font-medium block">
-                  Краткое описание задачи
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Состав оборудования, мощность, количество регулируемых контуров или текущие неисправности..."
-                  className="mt-2 w-full px-4 py-3 bg-surface-card border border-divider text-graphite text-[13px] placeholder:text-pewter/50 focus:outline-none focus:border-graphite transition-colors resize-none"
-                />
-              </div>
-
-              {/* File Attachment Dropzone */}
-              <div>
-                <label className="text-pewter text-[12px] font-medium block mb-2">
-                  Прикрепить ТЗ, схему или{"\u00A0"}опросный лист
-                </label>
-                {attachedFile ? (
-                  <div className="flex items-center justify-between p-3.5 bg-surface-warm border border-divider rounded-[6px]">
-                    <div className="flex items-center gap-3 overflow-hidden">
-                      <Paperclip className="w-4 h-4 text-graphite shrink-0" strokeWidth={1.5} />
-                      <span className="text-[13px] font-medium text-graphite truncate">
-                        {attachedFile.name}
-                      </span>
-                      <span className="text-[11px] font-mono text-pewter shrink-0">
-                        ({(attachedFile.size / 1024).toFixed(0)} КБ)
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setAttachedFile(null)}
-                      className="p-1 hover:bg-divider rounded transition-colors text-iron hover:text-graphite"
-                      aria-label="Удалить файл"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                ) : (
-                  <label className="flex flex-col sm:flex-row items-center justify-between p-4 border border-dashed border-divider hover:border-graphite rounded-[6px] cursor-pointer bg-surface-card/40 transition-colors group">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded bg-divider/40 flex items-center justify-center text-graphite group-hover:bg-graphite group-hover:text-white transition-colors shrink-0">
-                        <Paperclip className="w-4 h-4" strokeWidth={1.5} />
-                      </div>
-                      <div>
-                        <span className="text-[13px] font-semibold text-graphite block">
-                          Нажмите для{"\u00A0"}выбора файла или{"\u00A0"}перетащите сюда
-                        </span>
-                        <span className="text-[11px] text-pewter block">
-                          PDF, DWG, XLSX, DOCX, ZIP до{"\u00A0"}25{"\u00A0"}МБ
-                        </span>
-                      </div>
-                    </div>
-                    <span className="mt-2 sm:mt-0 text-[12px] font-semibold text-graphite hover:underline shrink-0">
-                      Выбрать файл
-                    </span>
-                    <input
-                      type="file"
-                      className="hidden"
-                      onChange={handleFileChange}
-                      accept=".pdf,.dwg,.xlsx,.xls,.doc,.docx,.zip,.rar"
-                    />
-                  </label>
-                )}
-              </div>
-
-              {/* Privacy Consent Checkbox */}
-              <label className="flex items-start gap-2.5 cursor-pointer select-none pt-1 group">
-                <input
-                  type="checkbox"
-                  checked={isAgreed}
-                  onChange={(e) => setIsAgreed(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-4 h-4 rounded-[4px] border border-divider peer-checked:bg-graphite peer-checked:border-graphite peer-focus-visible:ring-2 peer-focus-visible:ring-graphite/30 flex items-center justify-center shrink-0 mt-0.5 transition-all bg-white group-hover:border-graphite/60">
-                  <Check
-                    className={`w-3 h-3 text-white transition-opacity ${
-                      isAgreed ? "opacity-100" : "opacity-0"
-                    }`}
-                    strokeWidth={2.5}
-                  />
-                </div>
-                <span className="text-[12px] text-iron leading-[1.45]">
-                  Согласен на{"\u00A0"}обработку персональных данных в{"\u00A0"}соответствии с{" "}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      openPrivacyModal();
-                    }}
-                    className="text-graphite font-semibold underline underline-offset-2 hover:text-accent transition-colors cursor-pointer"
-                  >
-                    Политикой конфиденциальности
-                  </button>
-                </span>
-              </label>
-
-              <button
-                type="submit"
-                disabled={!isAgreed}
-                className={`mt-2 w-full h-14 inline-flex items-center justify-center gap-3 text-white text-[13px] font-semibold tracking-normal transition-all duration-200 rounded-[8px] ${
-                  isAgreed
-                    ? "bg-accent hover:bg-accent-hover active:scale-[0.99] cursor-pointer shadow-xs"
-                    : "bg-pewter/40 cursor-not-allowed opacity-60"
-                }`}
-              >
-                Отправить на расчёт
-              </button>
-
-              <div className="text-[11px] text-pewter text-center">
-                <span>Ответим с{"\u00A0"}предварительной сметой и{"\u00A0"}вопросами по{"\u00A0"}алгоритмам в{"\u00A0"}течение 1{"\u00A0"}рабочего дня</span>
-              </div>
-            </form>
-          </motion.div>
-        </div>
+          {draft && <DraftPreview draft={draft} file={fileName} edit={() => setDraft(null)} />}
+        </form>
+        {records && <InlineView variant="requisites" id="contacts-details">
+          <Requisites />
+        </InlineView>}
       </div>
     </section>
-  );
+  )
 }

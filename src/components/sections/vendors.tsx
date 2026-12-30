@@ -1,10 +1,19 @@
-"use client";
+'use client'
 
-import { motion } from "framer-motion";
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Discuss, usePager } from '../folio/Editorial'
+import { RegionMap } from '../folio/RegionMap'
+import { InlineView, useInlineView } from '../folio/InlineView'
+import { revealDetails } from '../folio/Motion'
+import { Icon } from '../folio/Ui'
+import { Controls } from './hero'
+import { Certificates } from '../folio/CompanyDetails'
 
 interface VendorItem {
   name: string;
-  location: string;
+  solution: string;
+  description: string;
+  cities: { name: string; x: number; y: number; region: string }[];
   image: string;
   specs: string[];
 }
@@ -12,41 +21,58 @@ interface VendorItem {
 const VENDORS: VendorItem[] = [
   {
     name: "ООО «Сибком Цифра»",
-    location: "Уфа, Самара",
-    image: "/images/vendors/01_sibkom_scada_team.jpg",
+    solution: "КАСКАД Цифра",
+    description: "Объединяет панели операторов и ситуационные центры. Работает на Linux и поддерживает «Эльбрус».",
+    cities: [
+      { name: 'Уфа', x: 477, y: 701, region: 'r27' },
+      { name: 'Самара', x: 320, y: 739, region: 'r48' },
+    ],
+    image: "/studio/kaskad.webp",
     specs: [
       "3 сертифицированных программиста в штате Т3",
-      "В реестре российского ПО Минцифры № 678216",
+      "Запись № 678216 в реестре российского ПО Минцифры",
       "Независимый аудит ФСТЭК (КИИ 2 и 3 категорий)",
-      "Опыт внедрения: АВТОВАЗ, ТМК, Северсталь, ММК, Норникель",
+      "Внедрения на предприятиях АВТОВАЗа, ТМК, «Северстали», ММК и «Норникеля»",
     ],
   },
   {
     name: "АО «ЭЛАРА»",
-    location: "Чебоксары",
-    image: "/images/vendors/02_elara_plc_testing.jpg",
+    solution: "ПТК «СУРА»",
+    description: "Помогает управлять распределёнными объектами. Подходит для задач, где важна отказоустойчивость.",
+    cities: [
+      { name: 'Чебоксары', x: 267, y: 490, region: 'r72' },
+    ],
+    image: "/studio/sura.webp",
     specs: [
       "3 обученных программиста",
       "Отказоустойчивые распределённые системы управления",
       "Оборудование из реестра Минпромторга РФ",
-      "Прямой доступ к инженерной поддержке завода",
+      "Прямая связь с инженерами завода",
     ],
   },
   {
     name: "АО «Экоресурс»",
-    location: "Воронеж",
-    image: "/images/vendors/03_ecoresource_safety_paz.jpg",
+    solution: "ПТК «БАЗИС»",
+    description: "Управляет технологическими процессами и обеспечивает противоаварийную защиту на химических производствах.",
+    cities: [
+      { name: 'Воронеж', x: 108, y: 575, region: 'r50' },
+    ],
+    image: "/studio/bazis.webp",
     specs: [
       "2 обученных программиста в штате",
-      "Линейка: БАЗИС-100, 21, 35, 14, РИТМ, БАРС, ПВ",
-      "Специализация: АСУТП для опасных химических производств",
-      "SIL2 / SIL3 сертификация противоаварийной защиты",
+      "В линейке БАЗИС-100, 21, 35, 14, РИТМ, БАРС и ПВ",
+      "АСУ ТП для опасных химических производств",
+      "Сертификация противоаварийной защиты по SIL 2 и SIL 3",
     ],
   },
   {
     name: "IEK Group",
-    location: "Санкт-Петербург",
-    image: "/images/vendors/04_iek_switchgear_collab.jpg",
+    solution: "Приводы и модули",
+    description: "Приводы регулируют скорость электродвигателей, а модули связывают полевые устройства с системой управления.",
+    cities: [
+      { name: 'Санкт-Петербург', x: 178, y: 321, region: 'r47' },
+    ],
+    image: "/studio/drives.webp",
     specs: [
       "3 сертифицированных программиста",
       "Комплексная диспетчеризация инженерных систем",
@@ -56,10 +82,14 @@ const VENDORS: VendorItem[] = [
   },
   {
     name: "АО «ТРЕИ»",
-    location: "Пенза",
-    image: "/images/vendors/05_trei_oil_gas_field.jpg",
+    solution: "TREI-5B",
+    description: "Модульная система для управления и противоаварийной защиты объектов добычи и переработки нефти и газа.",
+    cities: [
+      { name: 'Пенза', x: 175, y: 659, region: 'r53' },
+    ],
+    image: "/studio/trei.webp",
     specs: [
-      "Референс-лист сложных РСУ и ПАЗ",
+      "Опыт внедрения сложных РСУ и ПАЗ",
       "Модульная отказоустойчивая архитектура",
       "Применение на объектах добычи и переработки нефти и газа",
       "Соответствие требованиям промышленной безопасности",
@@ -67,8 +97,12 @@ const VENDORS: VendorItem[] = [
   },
   {
     name: "НПЦ «ИНКОМСИСТЕМ»",
-    location: "Казань",
-    image: "/images/vendors/06_incomsystem_metering.jpg",
+    solution: "ПТК «АБАК»",
+    description: "Контролирует работу трубопроводов и объединяет автоматику с системами пожаротушения.",
+    cities: [
+      { name: 'Казань', x: 453, y: 598, region: 'r42' },
+    ],
+    image: "/studio/abak.webp",
     specs: [
       "ПТК АБАК для критических технологических процессов",
       "Интеграция с системами пожаротушения АСПСиПТ",
@@ -78,19 +112,27 @@ const VENDORS: VendorItem[] = [
   },
   {
     name: "SEDMAX",
-    location: "Вологда",
-    image: "/images/vendors/07_sedmax_energy_substation.jpg",
+    solution: "ОИК «Диспетчер»",
+    description: "Собирает показания приборов учёта и помогает анализировать энергопотребление предприятия.",
+    cities: [
+      { name: 'Вологда', x: 342, y: 407, region: 'r20' },
+    ],
+    image: "/studio/sedmax.webp",
     specs: [
       "ОИК «Диспетчер», интеграция с оборудованием EKF",
       "Комплексный учёт и телемеханика энергохозяйств",
-      "Полный цикл: ПО, шефмонтаж, пусконаладка",
+      "Разработка ПО, шефмонтаж и пусконаладка",
       "Аналитика энергоэффективности предприятий",
     ],
   },
   {
     name: "НПП «ТИК»",
-    location: "Пермь",
-    image: "/images/vendors/08_tik_vibration_turbine.jpg",
+    solution: "Вибромониторинг",
+    description: "Отслеживает вибрацию турбин, компрессоров и насосов, чтобы выявить отклонения в работе оборудования.",
+    cities: [
+      { name: 'Пермь', x: 465, y: 506, region: 'r55' },
+    ],
+    image: "/studio/vibration.webp",
     specs: [
       "Прямое импортозамещение систем Bently Nevada 3500",
       "Мониторинг турбоагрегатов, компрессоров и насосов",
@@ -100,124 +142,157 @@ const VENDORS: VendorItem[] = [
   },
 ];
 
-export function Vendors() {
+// Label positions in atlas coordinates, offset from the small adjacent regions.
+const pins = VENDORS.flatMap((vendor, index) => vendor.cities.map(city => ({ ...city, index })))
+const location = (vendor: VendorItem) => vendor.cities.map(city => city.name).join(', ')
+
+export function Vendors({ request }: { request: (subject: string) => void }) {
+  const { at, setAt, root, swipe, prev, next } = usePager(VENDORS.length, '.platformPhoto img', '.platformPhoto img, .platformCopy')
+  const [open, setOpen] = useInlineView<'certificates'>('vendors')
+  const [selected, setSelected] = useState(false)
+  const [preview, setPreview] = useState<number | null>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  const current = VENDORS[at]
+  const lit = selected ? at : preview
+
+  // Keep the mobile strip in sync with selections on the map and swipes on the card.
+  useLayoutEffect(() => {
+    const rail = list.current!
+    if (!selected || rail.scrollWidth <= rail.clientWidth) return
+    const item = rail.children[at].getBoundingClientRect()
+    const frame = rail.getBoundingClientRect()
+    rail.scrollBy({
+      left: item.left + item.width / 2 - frame.left - frame.width / 2,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+  }, [at, selected])
+
+  function select(index: number, source?: HTMLButtonElement) {
+    if (selected && at === index && source?.closest('.platformIndex')) {
+      close(source)
+      return
+    }
+    trigger.current = source ?? list.current!.querySelectorAll('button')[index]
+    setAt(index)
+    setSelected(true)
+    setPreview(null)
+    requestAnimationFrame(() => {
+      root.current?.focus({ preventScroll: true })
+      root.current?.scrollIntoView({ block: 'nearest' })
+    })
+  }
+
+  function close(target = trigger.current) {
+    setSelected(false)
+    setPreview(null)
+    requestAnimationFrame(() => {
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    })
+  }
+
+  function choice(index: number) {
+    return {
+      'aria-pressed': selected && index === at,
+      'aria-controls': selected ? 'platform-details' : undefined,
+      'data-lit': index === lit || undefined,
+      onMouseEnter: () => setPreview(index),
+      onMouseLeave: () => setPreview(null),
+      onClick: (e: React.MouseEvent<HTMLButtonElement>) => select(index, e.currentTarget),
+    }
+  }
+
   return (
-    <section id="vendors" className="py-20 md:py-28 bg-surface-warm">
-      <div className="mx-auto w-full max-w-[1440px] px-6 md:px-12 lg:px-20">
-        {/* Section Header */}
-        <div className="max-w-3xl mb-12 lg:mb-16">
-          <h2 className="text-graphite text-[clamp(1.6rem,2.6vw,2.4rem)] font-bold leading-[1.15] tracking-tight">
-            Доверенные отечественные ПТК
-            <br />
-            и{"\u00A0"}программные платформы
-          </h2>
-          <p className="mt-4 text-iron text-[15px] leading-relaxed max-w-2xl">
-            Работаем напрямую с{"\u00A0"}производителями и{"\u00A0"}разработчиками. Оборудование и{"\u00A0"}ПО включены в{"\u00A0"}реестры Минпромторга и{"\u00A0"}Минцифры, сертифицированы ФСТЭК для{"\u00A0"}применения на{"\u00A0"}объектах КИИ 2 и{"\u00A0"}3 категорий.
-          </p>
-        </div>
-
-        {/* Vendors Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-          {VENDORS.map((v, idx) => (
-            <motion.div
-              key={v.name}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35, delay: idx * 0.04 }}
-              className="rounded-[18px] bg-white border border-divider/60 shadow-2xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col hover:-translate-y-0.5 group"
-            >
-              {/* Photo Inset with Concentric Radius: card R=18, inset P=8 -> photo R=10 */}
-              <div className="p-2 pb-0">
-                <div className="relative w-full aspect-[4/3] rounded-[10px] overflow-hidden bg-surface border border-black/[0.04]">
-                  <img
-                    src={v.image}
-                    alt={v.name}
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-
-              {/* Lower Half: Vendor Info & Specs */}
-              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
-                <div>
-                  <h3 className="text-graphite text-[15px] font-bold tracking-tight font-heading leading-snug">
-                    {v.name}
-                  </h3>
-                  <span className="text-pewter text-[11px] font-mono block mt-0.5 mb-3.5">
-                    {v.location}
-                  </span>
-
-                  {/* Specs list */}
-                  <ul className="space-y-2">
-                    {v.specs.map((spec) => (
-                      <li
-                        key={spec}
-                        className="flex items-start gap-2 text-[12px] text-iron leading-snug"
-                      >
-                        <span className="text-graphite select-none shrink-0 font-bold leading-snug">—</span>
-                        <span>{spec}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </motion.div>
+    <section className="platforms" id="vendors" aria-labelledby="platforms-title">
+      <div className="platformHead">
+        <h2 id="platforms-title">Российские платформы</h2>
+      </div>
+      <div className="platformGrid" onKeyDownCapture={event => {
+        // Escape from the map should leave the independent certificate list open.
+        if (selected && event.key === 'Escape') {
+          event.stopPropagation()
+          close()
+        }
+      }} onKeyDown={event => {
+        const target = event.target as HTMLElement
+        if (target.closest('.platformIndex')) {
+          const index = Array.from(list.current!.children).indexOf(target)
+          const dir = target.matches(':dir(rtl)') ? -1 : 1
+          const keys: Record<string, number> = {
+            ArrowUp: index - 1, ArrowDown: index + 1, ArrowLeft: index - dir, ArrowRight: index + dir,
+            Home: 0, End: VENDORS.length - 1,
+          }
+          if (!Object.hasOwn(keys, event.key)) return
+          event.preventDefault()
+          const i = (keys[event.key] + VENDORS.length) % VENDORS.length
+          list.current!.querySelectorAll('button')[i].focus()
+          return
+        }
+        if (!selected || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
+        event.preventDefault()
+        if (event.key === 'ArrowLeft') prev()
+        else next()
+      }}>
+        <div ref={list} className="platformIndex" role="group" aria-label="Выбрать платформу">
+          {VENDORS.map((vendor, index) => (
+            <button type="button" key={vendor.name} {...choice(index)} aria-label={[vendor.solution, vendor.name, location(vendor)].join(', ')}>
+              <img src={vendor.image} alt="" draggable="false" loading="lazy" />
+              <span>{vendor.solution}<small>{location(vendor)}</small></span>
+              <Icon name="plus" size={18} />
+            </button>
           ))}
         </div>
-
-        {/* Featured Enterprise Banner: КАСКАД Цифра & ФСТЭК КИИ */}
-        <motion.div
-          id="kaskad-featured-card"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
-          className="mt-8 p-2 sm:p-2.5 md:p-2.5 rounded-[22px] bg-white border border-divider/60 shadow-2xs hover:shadow-md transition-all duration-300 group"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
-            {/* Left: Text content + Key metrics with uniform 4-sided padding */}
-            <div className="lg:col-span-5 xl:col-span-5 flex flex-col justify-between p-5 sm:p-6 lg:p-7 xl:p-8 lg:pr-4 xl:pr-5">
-              <div>
-                <h3 className="text-graphite text-[19px] sm:text-[21px] lg:text-[23px] xl:text-[25px] font-bold tracking-tight font-heading leading-[1.2]">
-                  Платформа «КАСКАД Цифра»
-                </h3>
-                <p className="mt-3 text-iron text-[13px] sm:text-[13.5px] lg:text-[14px] leading-[1.6] max-w-xl">
-                  От локальных HMI и SCADA до корпоративных ситуационно-аналитических центров и баз данных реального времени (БДРВ). Испытания ФСТЭК пройдены без уязвимостей и недекларированных возможностей (НДВ). Работает на микро-ПК с Linux.
-                </p>
-              </div>
-
-              {/* 2 Key Metric Cards */}
-              <div className="grid grid-cols-2 gap-2 sm:gap-2.5 mt-5">
-                <div className="p-2.5 sm:p-3 rounded-[10px] bg-surface/70 border border-divider/40 flex items-center justify-center text-center">
-                  <div className="text-graphite font-bold font-heading text-[13.5px] sm:text-[14.5px] lg:text-[15px] leading-tight">
-                    ФСТЭК № 239
-                  </div>
-                </div>
-                <div className="p-2.5 sm:p-3 rounded-[10px] bg-surface/70 border border-divider/40 flex items-center justify-center text-center">
-                  <div className="text-graphite font-bold font-heading text-[13.5px] sm:text-[14.5px] lg:text-[15px] leading-tight">
-                    Linux / Эльбрус
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: Enlarged Photo with concentric radius (R=22, P=10 -> R=12) */}
-            <div className="lg:col-span-7 xl:col-span-7">
-              <div className="relative w-full aspect-[16/9] rounded-[12px] overflow-hidden bg-surface border border-black/[0.04]">
-                <img
-                  src="/images/vendors/09_kaskad_enterprise_center.jpg"
-                  alt="Ситуационный центр платформы КАСКАД Цифра"
-                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500 ease-out"
-                  loading="lazy"
-                />
-              </div>
+        <div className="platformStage">
+          <div className="platformCanvas">
+            <div className="platformMap" role="group" aria-label="Платформы по городам">
+              <RegionMap points={pins} active={lit} viewBox="0 0 1530 850" select={select} preview={setPreview} />
+              {pins.map(city => (
+                <button type="button" key={city.name} {...choice(city.index)} className="platformPin"
+                  aria-label={city.name + ' — ' + VENDORS[city.index].name}
+                  style={{left: city.x * 100 / 1530 + '%', top: city.y * 100 / 850 + '%'}}>
+                  <span>{city.name}</span>
+                </button>
+              ))}
             </div>
           </div>
-        </motion.div>
+          {selected && (
+            <div className="platformDetails" id="platform-details" ref={root} {...swipe} tabIndex={-1}
+              role="region" aria-labelledby="platform-name">
+              <div className="platformPhoto">
+                <img key={current.image} src={current.image} alt="" draggable="false" />
+                <button type="button" onClick={() => close()} aria-label="Закрыть карточку">
+                  <Icon name="plus" size={24} />
+                </button>
+              </div>
+              <div className="platformCopy" aria-live="polite" aria-atomic="true">
+                <small>{current.name} · {location(current)}</small>
+                <h3 id="platform-name">{current.solution}</h3>
+                <p>{current.description}</p>
+                <details onToggle={event => revealDetails(event.currentTarget, 86, root.current ?? event.currentTarget)}>
+                  <summary>Особенности <Icon name="plus" size={18} /></summary>
+                  <ul>{current.specs.map(line => <li key={line}>{line}</li>)}</ul>
+                </details>
+              </div>
+              <div className="platformActions">
+                <Discuss onClick={() => request(current.solution + ' · ' + current.name)} />
+                <Controls prev={prev} next={next} subject="Платформы" />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="vendorDocuments">
+        <h3>
+          <button type="button" className="certificatesLink" aria-expanded={!!open} aria-controls="vendors-details"
+            onClick={() => setOpen(open ? null : 'certificates')}>
+            Сертификаты и допуски <Icon name="plus" size={20} />
+          </button>
+        </h3>
+        {open === 'certificates' && <InlineView variant="certificates" id="vendors-details">
+          <Certificates />
+        </InlineView>}
       </div>
     </section>
-  );
+  )
 }
-

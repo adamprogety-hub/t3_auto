@@ -46,6 +46,33 @@ export const GLOSSARY: [RegExp, string][] = [
 
 // 2. Comprehensive UI and Section Dictionary for 100% precision
 export const UI_DICTIONARY: Record<string, string> = {
+  "Промышленная": "Industrial",
+  "под ключ": "turnkey solutions",
+  "О компании": "About us",
+  "Услуги": "Services",
+  "Наши услуги": "Our services",
+  "Сотрудничество": "Partnership",
+  "Связаться": "Contact us",
+  "Контакты": "Contacts",
+  "Обсудить проект": "Discuss a project",
+  "Шкафы управления": "Control cabinets",
+  "РСУ и ПАЗ": "DCS and ESD",
+  "Диспетчеризация": "SCADA",
+  "Города присутствия": "Cities",
+  "Сервисная поддержка": "Service support",
+  "Проектируем и внедряем АСУ ТП по всей России. От обследования объекта и сборки шкафов управления до пусконаладки и сервиса.": "We engineer and deliver industrial control systems across Russia, from site surveys and cabinet assembly to commissioning and service.",
+  "Смотреть кейсы": "See projects",
+  "Этапы работ": "Project stages",
+  "Как проходит проект": "Project stages",
+  "Какие риски": "Risks",
+  "мы учитываем": "we address",
+  "Системы РСУ и ПАЗ": "DCS and ESD systems",
+  "Аудит и проектирование": "Audit and design",
+  "Пусконаладка и сервис": "Commissioning and service",
+  "Инжиниринговый центр Т3": "T3 engineering center",
+  "и решения": "and solutions",
+  "Подготовить письмо": "Prepare email",
+  "Открыть письмо для расчёта": "Request an estimate by email",
   // Header buttons & Navigation
   "Сертификаты": "Certificates",
   "Кейсы": "Case Studies",
@@ -484,12 +511,8 @@ export function useLanguage() {
   useEffect(() => {
     // Check saved preference on mount
     const saved = (localStorage.getItem("preferred-lang") as Language) || "ru";
-    setLang(saved);
     currentLanguage = saved;
 
-    if (saved === "en") {
-      setLanguage("en");
-    }
 
     // Lazy load background Google Translate script
     initGoogleTranslateScript();
@@ -502,6 +525,7 @@ export function useLanguage() {
     };
 
     window.addEventListener("language-changed", handleLangChange);
+    if (saved === "en") setLanguage("en");
     return () => {
       window.removeEventListener("language-changed", handleLangChange);
     };

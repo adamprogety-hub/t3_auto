@@ -1,0 +1,213 @@
+/* Keep the scene itself free of transforms so the dock can attach to the viewport. */
+.closing {z-index:8}
+.fanSlot {
+  --tile-height:clamp(54px,4.35vw,76px);
+  --arc:clamp(21px,2.1vw,38px);
+  height:calc(var(--tile-height) + var(--arc));
+  width:100%;
+  position:relative;
+  margin-top:clamp(4px,.75vw,16px);
+}
+.quickDock {
+  position:fixed;
+  bottom:max(22px,env(safe-area-inset-bottom));
+  right:clamp(18px,2vw,40px);
+  display:flex;
+  align-items:center;
+  gap:4px;
+  --dock-pad:5px;
+  padding:var(--dock-pad);
+  font-size:14px;
+  letter-spacing:-.03em;
+  font-weight:550;
+  isolation:isolate;
+}
+.quickLinks {
+  display:flex;
+  align-items:inherit;
+  justify-content:inherit;
+  gap:inherit;
+}
+.quickToggle {
+  position:relative;
+  order:1;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--coal);
+  isolation:isolate;
+}
+.quickToggle svg {
+  padding:11px;width:44px;height:44px;border-radius:50%;
+  background:#ffffffec;
+  box-shadow:var(--card-shadow);
+}
+.quickToggle span {
+  position:absolute;
+  right:100%;
+  height:100%;
+  padding:0 6px 0 16px;
+  display:flex;
+  align-items:center;
+  color:white;
+  font-size:15px;
+}
+.quickToggle[aria-expanded=true] span {visibility:hidden;opacity:0}
+.quickToggle[aria-expanded=true] svg {rotate:45deg}
+.quickDock .quickToggle[aria-expanded=true] .crossbar {opacity:1;transform:none}
+.quickDock:not([data-expanded],[data-fan]) {pointer-events:none}
+.quickDock[data-visible]:not([data-fan],[data-obstructed]) :is(.quickToggle,.quickTop) {pointer-events:auto}
+.quickDock:not([data-expanded],[data-fan]) .quickLinks {visibility:hidden;opacity:0;translate:32px 0;scale:.92}
+.quickDock[data-fan] .quickToggle {display:none}
+.quickDock::before,.quickToggle::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:var(--floating-tint);
+  box-shadow:var(--floating-edge);
+  border-radius:999px;
+  -webkit-backdrop-filter:var(--floating-blur);
+  backdrop-filter:var(--floating-blur);
+}
+.quickToggle::before {
+  z-index:-1;
+  inset:-5px -5px -5px auto;
+  width:114px;
+  pointer-events:none;
+  background:linear-gradient(145deg,#393d45da,#141519ec);
+  box-shadow:var(--shine),0 6px 20px #11152228;
+}
+.quickToggle[aria-expanded=true]::before,
+.quickDock:not([data-expanded])::before {opacity:0}
+.quickLinks,.quickDock::before,.quickToggle::before {transform-origin:right center}
+.quickDock:not([data-expanded])::before {scale:.34 1}
+.folio:has(.choiceTrigger[data-popup-open]) .quickDock:not([data-fan]),
+.quickDock:not([data-visible]), .folio:has(.island[data-open]) .quickDock {
+  opacity:0;visibility:hidden;pointer-events:none;
+}
+.quickDock[data-obstructed]:not(:focus-within) {opacity:0}
+.quickDock a {
+  height:44px;
+  min-width:44px;
+  border-radius:99px;
+  display:flex;
+}
+.quickDock a span {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex:1;
+  gap:.52em;
+  border-radius:inherit;
+  background:#ffffffc9;
+  box-shadow:inset 0 1px 1px #fff,0 1px 4px #1424410c;
+}
+.quickDock a:nth-child(-n+2) span {padding:0 1em}
+.quickDock:not([data-fan]) .quickTop {
+  position:absolute;
+  right:var(--dock-pad);
+  bottom:calc(100% + 10px);
+  width:44px;
+}
+.quickDock:not([data-fan]) .quickTop span {
+  color:white;
+  background:linear-gradient(145deg,#393d45da,#141519ec);
+  box-shadow:var(--shine),0 6px 20px #11152228;
+  -webkit-backdrop-filter:var(--floating-blur);
+  backdrop-filter:var(--floating-blur);
+}
+.quickDock b {font-weight:inherit}
+.quickDock:not([data-fan]) b {display:none}
+.quickTelegram {
+  border-radius:50%;
+  color:#fff;
+  background:linear-gradient(#2aabee,#229ed9);
+  padding:4px 4px 4px 3px;
+  width:24px;
+  height:24px;
+}
+
+.quickDock[data-fan] {
+  position:absolute;
+  inset:0;
+  justify-content:center;
+  align-items:flex-start;
+  padding:0;
+  gap:clamp(12px,1.15vw,24px);
+  font-size:clamp(15px,1.2vw,21px);
+}
+.quickDock[data-fan]::before {display:none}
+.quickDock[data-fan] a {
+  width:clamp(134px,10.5vw,192px);
+  height:var(--tile-height);
+}
+.quickDock[data-fan] .quickLinks {display:contents}
+.quickDock[data-fan] .quickTop {width:var(--tile-height)}
+.quickDock[data-fan] .quickLinks a:nth-child(n+3) {order:1}
+.quickDock[data-fan] a span {
+  rotate:var(--angle,0deg);
+  color:var(--coal);
+  background:linear-gradient(160deg,#ffffffed,#fcfcffab);
+  box-shadow:inset 0 0 0 1px #ffffffbb,inset 0 2px 2px #fff,0 2px 6px #15212f09,0 9px 22px #17243415;
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  backdrop-filter:blur(18px) saturate(135%);
+}
+.quickDock[data-fan] a:first-child {--angle:-9deg; margin-top:var(--arc)}
+.quickDock[data-fan] a:nth-child(2) {--angle:-5deg; margin-top:calc(.21 * var(--arc))}
+.quickDock[data-fan] .quickLinks a:nth-child(3) {--angle:5deg; margin-top:calc(.21 * var(--arc))}
+.quickDock[data-fan] .quickLinks a:last-child {--angle:9deg; margin-top:var(--arc)}
+@media(hover:hover) {
+  .quickDock a:not(.quickTop):hover span {background:white}
+  .quickDock a:hover span {translate:0 -2px}
+  .quickDock .quickTop:hover svg {translate:0 -2px}
+  .quickDock[data-fan] a:hover span {translate:0 -6px;rotate:0deg}
+}
+@media(max-width:760px),(max-aspect-ratio:5/4) {
+  .folio:has(.cookie-banner) .quickDock:not([data-fan]) {bottom:calc(var(--notice-room) + 10px)}
+}
+@media(max-width:760px) {
+  .fanSlot {--tile-height:48px;--arc:16px;margin-top:8px}
+  .quickDock {right:12px;bottom:max(14px,env(safe-area-inset-bottom));font-size:13px}
+  .quickDock[data-fan] {font-size:14px;gap:6px}
+  .quickDock[data-fan] a {width:auto;min-width:var(--tile-height)}
+  .quickDock a:nth-child(-n+2) span {padding:0 .85em}
+  .quickDock b {display:none}
+  .folio:has(:is(input,textarea,.choiceTrigger):focus) .quickDock:not([data-fan]) {visibility:hidden}
+}
+@media(max-width:390px) {
+  .fanSlot {--tile-height:44px}
+  .quickDock[data-fan],.quickDock {font-size:13px;gap:3px}
+  .quickDock a:nth-child(-n+2) span {padding:0 .6em}
+}
+@media(min-width:350px) and (max-width:760px) {
+  .quickDock[data-fan] {gap:clamp(7px,2.1vw,12px)}
+}
+@media(min-width:370px) and (max-width:390px) {
+  .quickDock[data-fan] {font-size:14px}
+  .quickDock[data-fan] a:nth-child(-n+2) span {padding:0 .82em}
+}
+@media(max-width:359px) {
+  .quickDock:not([data-fan]) {right:6px;font-size:12px;gap:2px;--dock-pad:4px}
+  .quickDock:not([data-fan]) a:nth-child(-n+2) span {padding:0 .32em}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .quickDock {transition:opacity .2s,visibility .2s}
+  .quickToggle svg {transition:rotate .35s var(--spring)}
+  .quickToggle::before,.quickToggle span {transition:opacity .16s}
+  .quickDock::before {transition:scale .36s var(--settle),opacity .18s}
+  .quickDock:not([data-fan]) .quickLinks {
+    transition:translate .34s var(--settle),scale .34s var(--settle),opacity .18s,visibility 0s .18s;
+  }
+  .quickDock[data-expanded]:not([data-fan]) .quickLinks {transition-delay:0s}
+  .quickDock[data-expanded]:not([data-moving]) .quickLinks a {animation:quickEnter .32s var(--settle) backwards}
+  .quickDock[data-expanded] .quickLinks a:nth-child(1) {animation-delay:80ms}
+  .quickDock[data-expanded] .quickLinks a:nth-child(2) {animation-delay:60ms}
+  .quickDock[data-expanded] .quickLinks a:nth-child(3) {animation-delay:40ms}
+  .quickDock[data-expanded] .quickLinks a:nth-child(4) {animation-delay:20ms}
+  @keyframes quickEnter {from {opacity:0;translate:10px 0}}
+  .quickTop svg {transition:translate .3s var(--move)}
+  .quickDock a span {transition:rotate .45s var(--spring),translate .3s var(--move)}
+}

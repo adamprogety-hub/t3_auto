@@ -1,0 +1,292 @@
+.configurator {
+  --slot: clamp(44px, 3.2vw, 56px);
+  --unit: clamp(14px, 1.22vw, 24px);
+  --depth: clamp(18px, 2.1vw, 38px);
+  --cab-surface: #f3f5f7;
+  --working: #252930;
+  --spare: #90a3ba;
+  background: white;
+  font-size: var(--body-size);
+  line-height: 1.3;
+  padding-bottom: clamp(18px, 2.15vw, 38px);
+}
+.cabHeader {margin-bottom: var(--title-gap)}
+.cabinetSetup {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  column-gap: clamp(32px, 5vw, 90px);
+  row-gap: var(--depth);
+  font-variant-numeric: tabular-nums;
+}
+.cabinetView {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: var(--depth) var(--unit) var(--unit);
+  gap: var(--unit);
+  border-radius: var(--round);
+  background: radial-gradient(ellipse at 48% 45%, white 4%, transparent 64%), linear-gradient(150deg,#f3f5f8,#e0e5eb);
+}
+.cabPhoto {position: relative; isolation: isolate; min-height: clamp(300px, 26vw, 500px)}
+.cabPhoto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px #24272c14);
+}
+.cabPhoto::before {
+  content: '';
+  position: absolute;
+  inset: auto 16% 2%;
+  height: 10%;
+  background: radial-gradient(ellipse,#15161a59,transparent 71%);
+  filter: blur(7px);
+}
+.cabOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: var(--unit);
+  padding: var(--unit);
+  border-radius: calc(var(--round) * .75);
+  background: #ffffffc9;
+  box-shadow: var(--glass-edge), var(--card-shadow);
+}
+.cabOption {display: grid; gap: .55em; font-weight: 525; letter-spacing: -.025em}
+.cabOptions .cabOption > span {text-align: center; font-size: .92em}
+.cabOption > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0,1fr);
+  position: relative;
+  isolation: isolate;
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  background: #eaeef2;
+  box-shadow: inset 0 1px 3px #16213408;
+}
+.cabOption button {
+  padding: .3em .16em;
+  min-height: var(--slot);
+  border-radius: 999px;
+  white-space: nowrap;
+  font-weight: 530;
+  letter-spacing: -.02em;
+}
+.cabOption > div::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: linear-gradient(150deg,#34373c,#191a1d 72%);
+  box-shadow: var(--shine), 0 2px 6px #0002;
+}
+.cabInputs .cabOption > div::before {width: calc(25% - 3px)}
+.cabOption:dir(rtl) {--dir: -1}
+.cabOption > div:has(:nth-child(2)[aria-pressed=true])::before {translate: calc((100% + 2px) * var(--dir,1))}
+.cabOption > div:has(:nth-child(3)[aria-pressed=true])::before {translate: calc((200% + 4px) * var(--dir,1))}
+.cabOption > div:has(:nth-child(4)[aria-pressed=true])::before {translate: calc((300% + 6px) * var(--dir,1))}
+.cabOption button[aria-pressed=false]:hover {background: #1116210a}
+.cabOption button[aria-pressed=true] {color: white}
+.cabInputs {
+  display: grid;
+  align-content: space-between;
+  padding-block: .4em;
+}
+.signalHead, .signalRow {display: flex; align-items: center; justify-content: space-between; gap: 10px}
+.folio .signalHead h3 {font-size: clamp(24px, 2vw, 38px); letter-spacing: -.04em}
+.signalHead {padding-bottom: var(--unit)}
+.signalHead button {
+  min-height: 44px;
+  font-size: max(.88em, 14px);
+  font-weight: 510;
+  border-radius: 999px;
+  padding: .65em 1.1em;
+  background: var(--paper);
+}
+.signalHead button:hover {background: #e8eaee}
+.signalRow {
+  border-top: 1px solid var(--line);
+  padding-block: var(--unit);
+  font-weight: 510;
+  flex-wrap: wrap;
+}
+.signalRow label {flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: text}
+.signalRow small {display: block; font-size: max(13px, .82em); color: #656a72; margin-top: .18em; letter-spacing: 0}
+.signalRow p {flex-basis: 100%; color: #ac3426; font-size: max(14px, .88em); font-weight: 460}
+.counter {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 1px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f0f2f5;
+  box-shadow: inset 0 1px 3px #1621340a;
+}
+.counter button {
+  width: var(--slot);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: white;
+  box-shadow: 0 1px 4px #0f172a12;
+}
+.counter button:enabled:hover {background: #fafbfc; box-shadow: var(--lift)}
+.counter svg {width: 46%}
+.counter button span {font-size: calc(var(--slot)*.52); line-height: 1; font-weight: 370}
+.counter input {
+  text-align: center;
+  width: 3.15em;
+  font-size: max(16px, 1.12em);
+  font-weight: 550;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+  height: var(--slot);
+  border-radius: .65em;
+  background: transparent;
+  direction: ltr;
+}
+.counter input:focus {background: white; outline: 2px solid #525962; outline-offset: -2px}
+.counter input[aria-invalid=true] {background: #fff1ef; outline: 2px solid #ac3426; outline-offset: -2px}
+.configurator button:disabled {opacity: .42; cursor: default}
+.cabInputs .cabOption {border-top: 1px solid var(--line); padding-top: var(--unit); gap: var(--unit)}
+.cabRight {grid-column: 1/-1; min-width: 0}
+.cabReadings {
+  display: flex;
+  align-items: center;
+  gap: var(--depth);
+  background: var(--cab-surface);
+  border-radius: var(--round);
+  padding: var(--unit) var(--depth);
+}
+.cabReadings dl {
+  display: grid;
+  grid-template-columns: 22% repeat(3,minmax(0,1fr));
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  container-type: inline-size;
+}
+.cabReadings dl>div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: .36em;
+}
+.cabReadings dt {font-size: max(14px,.9em); color: #505763; text-align: center}
+.cabReadings dd {font-size: clamp(26px, 4.4cqi, 50px); line-height: 1; font-weight: 555; letter-spacing: -.05em}
+.cabReadings dd span {display: block}
+.cabReadings dl>.capacityDial {
+  position: relative;
+  width: min(100%, clamp(110px, 9.2vw, 164px));
+  aspect-ratio: 1;
+  gap: .18em;
+}
+.capacityDial svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 6;
+  stroke: var(--spare);
+}
+.capacityDial circle+circle {stroke: var(--working); transition: stroke-dashoffset var(--slide)}
+.capacityDial svg[data-empty] {stroke: #dce1e7}
+.capacityDial dt {font-size: clamp(12px, .98vw, 17px)}
+.cabReadings dl[data-wide] .capacityDial dd {font-size: clamp(22px, 1.85vw, 34px)}
+.cabReadings :is(.workingCount,.reserveCount) dt {display: flex; align-items: center; gap: .45em}
+.cabReadings :is(.workingCount,.reserveCount) dt::before {content: ''; width: .65em; height: .65em; border-radius: 50%; background: var(--working)}
+.cabReadings .reserveCount dt::before {background: var(--spare)}
+.moduleCount {border-inline-start: 1px solid #ccd1d9}
+.cabRight .act {padding-inline: 1.5em; min-height: max(50px,var(--action-height)); scroll-margin-block-end: 78px}
+.cabEstimate summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  gap: 12px;
+  padding-block-start: var(--depth);
+  list-style: none;
+  min-height: 48px;
+  font-size: var(--lead-size);
+  font-weight: 550;
+  scroll-margin-block-end: 78px;
+}
+.cabEstimate summary::-webkit-details-marker {display: none}
+.cabEstimate summary svg {width: 2em; height: 2em; background: #f0f1f3; padding: .38em; border-radius: 50%}
+.cabEstimate summary:hover svg {background: #e6e8ec}
+.cabEstimate details[open] svg {background: var(--coal); color: white}
+.cabBreakdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0,1fr);
+  gap: 6%;
+  margin-top: var(--depth);
+  font-size: max(14px,.95em);
+  align-items: start;
+}
+.cabEstimate table {width: 100%; text-align: end; border-collapse: collapse}
+.cabEstimate th {font-weight: 550}
+.cabEstimate th:first-child {text-align: start}
+.cabEstimate :is(td,th) {padding: .75em 0; border-bottom: 1px solid var(--line)}
+.cabEstimate thead th {color: #5b6068; padding-top: 0}
+.cabExplanation h4 {font-weight: 560}
+.cabEstimate p {line-height: 1.46; color: #56585e; text-wrap: pretty; letter-spacing: -.015em; margin-top: .7em}
+.cabEstimate p[role=status] {margin-top: var(--depth)}
+@media (prefers-reduced-motion:no-preference) {
+  .cabEstimate dd span {animation: readout .24s var(--settle)}
+  .cabBreakdown {animation: detailFade var(--disclose)}
+  @keyframes readout {from {opacity: .55; translate: 0 4px}}
+}
+@media (max-width: 1040px) {
+  .configurator {--unit: 12px; --depth: 16px}
+  .cabinetSetup {column-gap: 3%; grid-template-columns: repeat(2, minmax(0,1fr))}
+  .cabOptions {font-size: 14px; padding: 10px; gap: 8px}
+  .cabReadings dl {grid-template-columns: 26% repeat(3,minmax(0,1fr))}
+  .cabRight .act {padding-inline: 1em}
+}
+@media (max-width: 900px) {
+  .cabReadings {display: grid; grid-template-columns: minmax(0,1fr); gap: 14px}
+  .cabReadings dl {grid-template-columns: 21% repeat(3,minmax(0,1fr))}
+  .cabRight .act {justify-self: center; padding-inline: 2em}
+}
+@media (max-width: 760px) {
+  .configurator {--unit: 12px; --depth: 20px}
+  .cabinetSetup {grid-template-columns: minmax(0,1fr)}
+  .cabinetView {padding: var(--unit); grid-template-columns: minmax(0,1fr) minmax(150px,40%); grid-template-rows: auto}
+  .cabPhoto {min-height: clamp(190px, 48vw, 292px)}
+  .cabOptions {grid-template-columns: minmax(0,1fr); align-content: center; gap: 16px; padding: 0; background: none; box-shadow: none}
+  .cabOptions .cabOption > div {background: #ffffffb8}
+  .cabInputs {padding: 0}
+  .signalRow label {font-size: 15px}
+  .cabRight .act {justify-self: stretch; padding-inline: .5em}
+  .cabBreakdown {grid-template-columns: minmax(0,1fr); gap: 18px}
+}
+@media (max-width: 570px) {
+  .cabReadings {padding: 16px}
+  .cabReadings dl {grid-template-columns: 43% 1fr; gap: 0 5%}
+  .cabReadings dl>.capacityDial {grid-row: span 3; width: min(100%, 136px); justify-self: center}
+  .cabReadings dl>div:not(.capacityDial) {flex-direction: row; justify-content: space-between; gap: .2em; padding-block: .5em}
+  .cabReadings .moduleCount {border-inline-start: none; border-top: 1px solid var(--line)}
+  .cabReadings dt {font-size: 13px}
+  .cabReadings dd {font-size: clamp(19px, 7cqi, 24px)}
+  .capacityDial dd {font-size: 10.6cqi}
+  .cabReadings dl[data-wide] .capacityDial dd {font-size: min(8.55cqi, 32px)}
+}
+@media (max-width: 390px) {
+  .configurator {--unit: 10px}
+  .cabinetView {grid-template-columns: minmax(0,1fr) 48%}
+  .signalRow label {font-size: 14px}
+  .counter input {font-size: 16px}
+  .cabReadings {padding: 12px}
+  .cabReadings dl {gap: 0 4%}
+  .cabReadings dt {font-size: 12px}
+}
