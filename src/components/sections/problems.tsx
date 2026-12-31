@@ -291,7 +291,11 @@ export function Problems({ openStage, request }: {
           onPointerLeave={(e) => {
             if (!dragging.current?.moved) pointerEnd(e, true)
           }}
-          onLostPointerCapture={(e) => pointerEnd(e, true)}
+          onLostPointerCapture={event => {
+            // Touch capture moves from the tapped child to the deck on the first drag.
+            // Only a loss by the deck itself interrupts the swipe.
+            if (event.target === event.currentTarget) pointerEnd(event, true)
+          }}
         >
           {sectors.map(({ title, task }, i) => (
             <button

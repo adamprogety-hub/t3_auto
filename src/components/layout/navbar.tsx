@@ -8,16 +8,19 @@ import { openSection } from '../folio/InlineView'
 
 const links = [
   ['services', 'Решения'],
+  ['configurator', 'Конфигуратор'],
   ['about', 'Компания'],
-  ['process', 'Этапы'],
-  ['vendors', 'Платформы'],
-  ['faq', 'Вопросы'],
 ] as const
 
 export function Navbar() {
   const [menu, toggle] = useState(false)
   const [more, expand] = useState(false)
   const head = useRef<HTMLDivElement>(null)
+  const nav = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (nav.current) nav.current.scrollTop = 0
+  }, [menu, more])
+
   useEffect(() => {
     const el = head.current!
     const detach = followNavigation(el, () => toggle(true))
@@ -28,7 +31,13 @@ export function Navbar() {
     }
     const close = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      el.querySelector<HTMLButtonElement>('button[aria-expanded=true]')?.focus()
+      const secondary = el.querySelector<HTMLButtonElement>('.moreToggle[aria-expanded=true]')
+      if (secondary) {
+        expand(false)
+        secondary.focus()
+        return
+      }
+      el.querySelector<HTMLButtonElement>('.islandToggle[aria-expanded=true]')?.focus()
       collapse()
     }
     const outside = (e: Event) => {
@@ -51,6 +60,7 @@ export function Navbar() {
       ref={head}
       className="island"
       data-open={menu || undefined}
+      data-more={more || undefined}
       role="navigation"
       aria-label="Основное меню"
       onClick={(e) => {
@@ -75,11 +85,14 @@ export function Navbar() {
         aria-expanded={menu}
         className="islandToggle"
         aria-label={menu ? 'Закрыть меню' : 'Открыть меню'}
-        onClick={() => toggle(!menu)}
+        onClick={() => {
+          expand(false)
+          toggle(!menu)
+        }}
       >
         <Icon name="chevron" size={20} />
       </button>
-      <div id="nav" className="islandLinks">
+      <div ref={nav} id="nav" className="islandLinks">
         {links.map(([href, t]) => (
           <a key={href} href={'#' + href}>
             {t}
@@ -87,12 +100,15 @@ export function Navbar() {
         ))}
         <button onClick={() => openSection('about', '')}>Кейсы</button>
         <button className="moreToggle" aria-expanded={more} aria-controls="moreLinks" onClick={() => expand(!more)}>
-          Ещё <Icon name="chevron" />
+          <span>Ещё</span><span className="backLabel">Назад</span>
+          <Icon name="chevron" />
         </button>
         <div id="moreLinks" className="moreLinks">
           <a href="#problems">Задачи</a>
-          <a href="#configurator">Подбор шкафа</a>
-          <a href="#cooperation">Сотрудничество</a>
+          <a href="#process">Этапы</a>
+          <a href="#vendors">Платформы</a>
+          <a href="#faq">Вопросы</a>
+          <a href="#cooperation">Партнёрам</a>
           <a href="#lead-magnet">Материалы</a>
           <button onClick={() => openSection('vendors', 'certificates')}>Сертификаты</button>
           <button onClick={() => openSection('contacts', true)}>Реквизиты</button>

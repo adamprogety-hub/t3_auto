@@ -301,7 +301,7 @@
     transition:scale var(--press);
   }
   .folio main :is(.questionTile,.materialIndex button,.platformIndex button,.certificatesLink,.choiceTrigger):is(:active,[data-pressed]),
-  .folio main :is(.serviceIndex,.caseIndex,.officeChoices,.channelSwitch,.cabOption) button:is(:active,[data-pressed]) {
+  .folio main :is(.directionTabs,.caseIndex,.officeChoices,.channelSwitch,.cabOption) button:is(:active,[data-pressed]) {
     scale:1;
   }
   .folio :is(.questionTile,.certificatesLink,.platformIndex button,.footGroup button,summary) .symbol,
@@ -318,12 +318,12 @@
   .serviceSelection,.caseIndex::before,.officeChoices::before,.channelSwitch::before,.cabOption>div::before {
     transition:translate var(--slide),scale var(--release);
   }
-  .serviceIndex:has(button:is(:active,[data-pressed])) .serviceSelection,
+  .directionTabs:has(button:is(:active,[data-pressed])) .serviceSelection,
   :is(.caseIndex,.officeChoices,.channelSwitch,.cabOption>div):has(button:is(:active,[data-pressed]))::before {
     scale:.975 .93;
     transition:translate var(--slide),scale var(--press);
   }
-  .folio main :is(.serviceIndex,.caseIndex,.officeChoices,.channelSwitch,.cabOption) button {
+  .folio main :is(.directionTabs,.caseIndex,.officeChoices,.channelSwitch,.cabOption) button {
     transition:color var(--fade),background-color var(--fade);
   }
   .folio .emblem svg {

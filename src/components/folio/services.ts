@@ -15,6 +15,8 @@ interface ServiceCard {
   cover: string;
 }
 
+export type ServiceId = ServiceCard['id']
+
 export const services: ServiceCard[] = [
   {
     id: "cabinet",

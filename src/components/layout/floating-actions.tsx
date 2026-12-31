@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { Icon } from "../folio/Ui";
 import { channels } from "../folio/channels";
-import { TelegramIcon } from "../ui/brand-icons";
+import { MailFilledIcon, PhoneFilledIcon, TelegramIcon } from "../ui/brand-icons";
 
 export function FloatingActions() {
   const slot = useRef<HTMLDivElement>(null)
@@ -13,11 +13,13 @@ export function FloatingActions() {
     const target = slot.current!
     const bar = actions.current!
     const brief = document.getElementById("project-brief")
+    const configurator = document.getElementById("configurator")
     const topLink = bar.querySelector<HTMLAnchorElement>(".quickTop")!
     const reduce = matchMedia("(prefers-reduced-motion: reduce)")
     const group = bar.querySelector<HTMLElement>(".quickLinks")!
     const links = Array.from(group.querySelectorAll("a"))
     links.splice(2, 0, topLink) // Visual order in the closing fan.
+    const mobile = matchMedia("(max-width: 760px), (pointer: coarse)")
     const hover = matchMedia("(hover:hover)")
     const toggle = bar.querySelector("button")!
     const events = new AbortController()
@@ -86,10 +88,10 @@ export function FloatingActions() {
     // Only hit-test after scrolling has settled. The folded button may sit on
     // top of a calculation, a form field or an accordion's disclosure button.
     function checkSpace() {
-      if (fan || expanded || busy() || !bar.hasAttribute("data-visible")) return
+      if (mobile.matches || fan || expanded || busy() || !bar.hasAttribute("data-visible")) return
       const { right, top, height } = toggle.getBoundingClientRect()
       const arrow = topLink.getBoundingClientRect()
-      const protectedContent = "button,a,input,textarea,summary,label,h2,h3,p,th,td,dt,dd,.serviceFacts,.signalRow,.cabOption,.footBase,.fileLine"
+      const protectedContent = "button,a,input,textarea,summary,label,h2,h3,p,th,td,dt,dd,.serviceFacts,.signalRow,.cabOption,.projectTotal,.projectMenu,.projectPreparation,.footBase,.fileLine"
       const covers = (x: number, y: number) =>
         document.elementsFromPoint(x, y).some(el => !bar.contains(el) && el.closest(protectedContent))
       const covered = [5, height / 2, height - 5].some(offset =>
@@ -100,7 +102,7 @@ export function FloatingActions() {
     }
     function checkSpaceSoon() {
       clearTimeout(check)
-      check = window.setTimeout(checkSpace, 320)
+      if (!mobile.matches) check = window.setTimeout(checkSpace, 320)
     }
     function onIdle() {
       if (!fan && automatic && !busy()) expand(false)
@@ -111,15 +113,19 @@ export function FloatingActions() {
       const rect = target.getBoundingClientRect()
       const y = Math.max(0, window.scrollY)
       const dock = rect.bottom + (fan ? -12 : 16) <= innerHeight && rect.bottom > 0
-      // The form already offers direct contact. Leave the entire action row free,
-      // including while scroll or a disclosure changes its position.
-      const bounds = !dock && brief?.getBoundingClientRect()
+      // On phones the dock stays available throughout the contact form.
+      const bounds = !mobile.matches && !dock && brief?.getBoundingClientRect()
       const overForm = !!bounds && bounds.top < innerHeight && bounds.bottom > innerHeight - 90 &&
         !bar.querySelector(":focus-visible")
+      // Leave the numeric controls and totals clear while the user scrolls up.
+      const panel = configurator?.getBoundingClientRect()
+      const overConfig = panel && panel.top < innerHeight && panel.bottom > innerHeight - 150
       const visible = y > 152 && !overForm
+      // The configurator keeps a narrow right gutter for the two round controls.
+      bar.toggleAttribute("data-compact", !!overConfig && mobile.matches)
       if (dock !== fan) {
         move(dock, overForm)
-      } else if (!visible || fan) {
+      } else if (!visible || fan || (overConfig && (!expanded || automatic) && !busy())) {
         if (expanded) expand(false)
         turningPoint = y
       } else if (!bar.querySelector("a:focus-visible")) {
@@ -137,7 +143,7 @@ export function FloatingActions() {
         }
       }
       bar.toggleAttribute("data-visible", visible)
-      if (!visible) bar.removeAttribute("data-obstructed")
+      if (!visible || mobile.matches) bar.removeAttribute("data-obstructed")
       clearTimeout(idle)
       if (!expanded && !fan) checkSpaceSoon()
       if (automatic) idle = window.setTimeout(onIdle, 2600)
@@ -166,6 +172,7 @@ export function FloatingActions() {
         idle = window.setTimeout(onIdle, 900)
       }
     }, { signal })
+    mobile.addEventListener("change", schedule, { signal })
     reduce.addEventListener("change", () => flights.forEach(flight => flight.cancel()), { signal })
     group.inert = true
     update()
@@ -192,8 +199,12 @@ export function FloatingActions() {
           <Icon name="plus" size={22} />
         </button>
         <div className="quickLinks" id="quick-links">
-          <a href={channels.phone} aria-label="Позвонить в Т3"><span>Позвонить</span></a>
-          <a href={channels.email} aria-label="Написать на почту"><span>Почта</span></a>
+          <a href={channels.phone} aria-label="Позвонить в Т3" title="Позвонить">
+            <span><PhoneFilledIcon className="quickPhone" /><b>Позвонить</b></span>
+          </a>
+          <a href={channels.email} aria-label="Написать на почту" title="Написать на почту">
+            <span><MailFilledIcon className="quickMail" /><b>Почта</b></span>
+          </a>
           <a href={channels.telegram} target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">
             <span><TelegramIcon className="quickTelegram" /><b>Telegram</b></span>
           </a>

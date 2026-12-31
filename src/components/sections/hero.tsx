@@ -179,8 +179,8 @@ export function Hero({ select }: { select: (id: typeof offers[number]['service']
             onPointerLeave={event => setChoosing(!!event.currentTarget.querySelector(':focus-visible'))}
             onFocus={event => { if (event.target.matches(':focus-visible')) setChoosing(true) }}
             onBlur={event => setChoosing(matchMedia('(hover:hover)').matches && event.currentTarget.matches(':hover'))}>
-            <a className="primaryAction" href="#services" onClick={() => select(offer.service)}>
-              Выбрать решение <Icon name="diagonal" />
+            <a className="primaryAction" href="#configurator" onClick={() => select(offer.service)}>
+              Подобрать решение <Icon name="diagonal" />
             </a>
             <button
               type="button"

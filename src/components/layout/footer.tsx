@@ -31,7 +31,7 @@ export function Footer() {
         <a href="#top" className="footBrand"><LogoMark size={26}/> Т3 Автоматизация</a>
         <FooterGroup title="Проект">
           <a href="#services">Услуги и решения</a>
-          <a href="#configurator">Подбор шкафа</a>
+          <a href="#configurator">Конфигуратор</a>
           <a href="#process">Этапы работы</a>
           <a href="#faq">Частые вопросы</a>
         </FooterGroup>

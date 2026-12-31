@@ -145,7 +145,10 @@ export function useFlick(
     },
     onPointerUp: (e: React.PointerEvent) => finish(e),
     onPointerCancel: (e: React.PointerEvent) => finish(e, true),
-    onLostPointerCapture: (e: React.PointerEvent) => finish(e, true),
+    onLostPointerCapture(e: React.PointerEvent) {
+      // Ignore the original touch target losing implicit capture to this slider.
+      if (e.target === e.currentTarget) finish(e, true)
+    },
     onPointerLeave(e: React.PointerEvent) {
       if (!pointer.current?.moving) finish(e, true)
     },
